@@ -3,3 +3,6 @@ node_modules
 /src/.zmi
 zmi-debug.log
 dist
+# AI tool resources
+.zcontext/common/
+.cursor/rules/z-*
