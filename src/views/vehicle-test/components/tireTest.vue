@@ -1,5 +1,5 @@
 <template>
-  <z-row :gutter="16" class="dashboard-top">
+  <z-row :gutter="16" class="tire-test">
     <z-col :span="12">
       <z-card shadow="hover">
         <div class="stat-title">浙A6Z320（车头）</div>
@@ -56,16 +56,12 @@ export default {
 }
 </script>
 <style scoped lang="scss">
+.tire-test {
+  padding-top: 10px;
+}
 .active-tire {
   background-color: #409eff !important;
   border-color: #409eff !important;
   color: #fff !important;
-}
-
-.stat-title {
-  color: #303133;
-  font-size: 16px;
-  font-weight: 600;
-  margin-bottom: 10px;
 }
 </style>
