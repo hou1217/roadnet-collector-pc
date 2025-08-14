@@ -27,9 +27,10 @@
       </s-table>
     </template>
     <z-drawer
+      class="detail-drawer"
       title="我是标题"
       :with-header="false"
-      size="60%"
+      size="70%"
       :reconfirm="reconfirmOptions"
       :visible.sync="drawer"
       :direction="direction"
@@ -40,7 +41,7 @@
       <!-- Body -->
       <z-tabs v-model="activeName" @tab-click="handleClick">
         <z-tab-pane label="胎温测试" name="first">
-          胎温测试
+          <TireTest />
         </z-tab-pane>
         <z-tab-pane label="打哈欠测试" name="second">
           打哈欠测试
@@ -60,11 +61,12 @@
 <script>
 import Config from './config'
 import TaskHeader from './components/taskHeader'
+import TireTest from './components/tireTest'
 import TaskFooter from './components/taskFooter'
 
 export default {
   name: 'VehicleTest',
-  components: { TaskHeader, TaskFooter },
+  components: { TaskHeader, TireTest, TaskFooter },
   data() {
     return {
       detailRow: {},
@@ -317,7 +319,7 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-.detail-dialog {
+.detail-drawer {
   .label {
     color: #606266;
     font-size: 14px;
