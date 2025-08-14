@@ -44,7 +44,7 @@
           <TireTest />
         </z-tab-pane>
         <z-tab-pane label="打哈欠测试" name="second">
-          打哈欠测试
+          <YawnTest />
         </z-tab-pane>
         <z-tab-pane label="超速测试" name="third">
           超速测试
@@ -62,11 +62,12 @@
 import Config from './config'
 import TaskHeader from './components/taskHeader'
 import TireTest from './components/tireTest'
+import YawnTest from './components/yawnTest'
 import TaskFooter from './components/taskFooter'
 
 export default {
   name: 'VehicleTest',
-  components: { TaskHeader, TireTest, TaskFooter },
+  components: { TaskHeader, TireTest, YawnTest, TaskFooter },
   data() {
     return {
       detailRow: {},
@@ -326,7 +327,17 @@ export default {
   }
   .z-row {
     color: #303133;
-    margin-top: 16px;
+  }
+}
+</style>
+<!-- 公共样式 -->
+<style>
+.detail-drawer {
+  .stat-title {
+    color: #303133;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 10px;
   }
 }
 </style>
