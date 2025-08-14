@@ -26,6 +26,16 @@
         </template>
       </s-table>
     </template>
+    <z-drawer
+      title="我是标题"
+      size="60%"
+      :reconfirm="reconfirmOptions"
+      :visible.sync="drawer"
+      :direction="direction"
+      @reconfirmCancel="handleCancel"
+    >
+      <span>我来啦!</span>
+    </z-drawer>
   </s-table-layout>
 </template>
 <script>
@@ -37,7 +47,6 @@ export default {
     return {
       detailRow: {},
       defaultEditList: [],
-      step: 1,
       tableData: [],
       selectionData: [],
       locationList: [],
@@ -62,8 +71,12 @@ export default {
         isDeleted: 0,
         nodeUseStatus: null
       },
-      previewUrl: '',
-      loadingPreview: false
+      drawer: false,
+
+      direction: 'rtl',
+      reconfirmOptions: {
+        title: '是否确认关闭弹窗？'
+      }
     }
   },
   computed: {
@@ -115,9 +128,14 @@ export default {
     this.queryList(true)
   },
   methods: {
+    handleCancel() {
+      console.log('二次取消')
+      this.drawer = false
+    },
+
     showDetail(row) {
+      this.drawer = true
       this.detailRow = row
-      this.$refs.detailDialog.$show()
     },
 
     changeCurrentRow(row) {
