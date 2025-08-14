@@ -29,7 +29,7 @@
     <z-drawer
       title="我是标题"
       :with-header="false"
-      size="60%"
+      size="70%"
       :reconfirm="reconfirmOptions"
       :visible.sync="drawer"
       :direction="direction"
@@ -46,10 +46,10 @@
           打哈欠测试
         </z-tab-pane>
         <z-tab-pane label="超速测试" name="third">
-          超速测试
+          <OverSpeed />
         </z-tab-pane>
         <z-tab-pane label="车道偏离测试" name="fourth">
-          车道偏离测试
+          <LaneDeparture />
         </z-tab-pane>
       </z-tabs>
       <!-- Footer -->
@@ -61,10 +61,12 @@
 import Config from './config'
 import TaskHeader from './components/taskHeader'
 import TaskFooter from './components/taskFooter'
+import OverSpeed from './components/overSpeed'
+import LaneDeparture from './components/laneDeparture'
 
 export default {
   name: 'VehicleTest',
-  components: { TaskHeader, TaskFooter },
+  components: { TaskHeader, TaskFooter, OverSpeed, LaneDeparture },
   data() {
     return {
       detailRow: {},
