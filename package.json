@@ -5,11 +5,14 @@
   "scripts": {
     "serve": "zmi serve",
     "build": "zmi build",
-    "analyse": "zmi build --report"
+    "analyse": "zmi build --report",
+    "lint:style": "stylelint \"**/*.{css,scss,vue}\" --fix"
   },
   "dependencies": {
+    "@zto-maps/ZMap-X": "^2.28.33",
     "@zto/zmi": "^1.7.0",
-    "@zto/zmi-presets-pc": "^1.7.0"
+    "@zto/zmi-presets-pc": "^1.7.0",
+    "echarts": "^6.0.0"
   },
   "author": "",
   "license": "ISC",
