@@ -9,7 +9,7 @@ const routers: RouteConfig[] = [
   {
     name: '车辆设备测试',
     path: '/cat-test',
-    component: () => import('@/views/road-test-task/index.vue')
+    component: () => import('@/views/vehicle-test/index.vue')
   }
 ]
 
