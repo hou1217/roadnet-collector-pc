@@ -27,6 +27,7 @@
       </s-table>
     </template>
     <z-drawer
+      class="detail-drawer"
       title="我是标题"
       :with-header="false"
       size="70%"
@@ -40,10 +41,10 @@
       <!-- Body -->
       <z-tabs v-model="activeName" @tab-click="handleClick">
         <z-tab-pane label="胎温测试" name="first">
-          胎温测试
+          <TireTest />
         </z-tab-pane>
         <z-tab-pane label="打哈欠测试" name="second">
-          打哈欠测试
+          <YawnTest />
         </z-tab-pane>
         <z-tab-pane label="超速测试" name="third">
           <OverSpeed />
@@ -60,13 +61,15 @@
 <script>
 import Config from './config'
 import TaskHeader from './components/taskHeader'
+import TireTest from './components/tireTest'
+import YawnTest from './components/yawnTest'
 import TaskFooter from './components/taskFooter'
 import OverSpeed from './components/overSpeed'
 import LaneDeparture from './components/laneDeparture'
 
 export default {
   name: 'VehicleTest',
-  components: { TaskHeader, TaskFooter, OverSpeed, LaneDeparture },
+  components: { TaskHeader, TireTest, YawnTest, TaskFooter, OverSpeed, LaneDeparture },
   data() {
     return {
       detailRow: {},
@@ -319,14 +322,24 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-.detail-dialog {
+.detail-drawer {
   .label {
     color: #606266;
     font-size: 14px;
   }
   .z-row {
     color: #303133;
-    margin-top: 16px;
+  }
+}
+</style>
+<!-- 公共样式 -->
+<style>
+.detail-drawer {
+  .stat-title {
+    color: #303133;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 10px;
   }
 }
 </style>
