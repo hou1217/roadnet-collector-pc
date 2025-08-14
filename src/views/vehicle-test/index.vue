@@ -35,8 +35,24 @@
       :direction="direction"
       @reconfirmCancel="handleCancel"
     >
+      <!-- Header -->
       <TaskHeader />
-
+      <!-- Body -->
+      <z-tabs v-model="activeName" @tab-click="handleClick">
+        <z-tab-pane label="胎温测试" name="first">
+          胎温测试
+        </z-tab-pane>
+        <z-tab-pane label="打哈欠测试" name="second">
+          打哈欠测试
+        </z-tab-pane>
+        <z-tab-pane label="超速测试" name="third">
+          超速测试
+        </z-tab-pane>
+        <z-tab-pane label="车道偏离测试" name="fourth">
+          车道偏离测试
+        </z-tab-pane>
+      </z-tabs>
+      <!-- Footer -->
       <TaskFooter />
     </z-drawer>
   </s-table-layout>
@@ -56,7 +72,7 @@ export default {
       tableData: [],
       selectionData: [],
       locationList: [],
-      postList: [],
+      activeName: 'first',
       currentRow: {},
       columns: Config.columns,
       formData: {
@@ -134,6 +150,9 @@ export default {
     this.queryList(true)
   },
   methods: {
+    handleClick(tab, event) {
+      console.log(tab, event)
+    },
     handleCancel() {
       console.log('二次取消')
       this.drawer = false
@@ -168,34 +187,114 @@ export default {
         setTimeout(() => {
           resolve([
             {
-              taskNo: '3241202195270510'
+              taskNo: '3241202195270510',
+              routeName: '上海-北京',
+              status: '已完成',
+              startTime: '2025-08-13 13:12:34',
+              endTime: '2025-08-13 13:12:34',
+              origin: '上海转运中心',
+              destination: '北京转运中心',
+              prop1: '2个/900公里',
+              prop2: '张三/李四'
             },
             {
-              taskNo: '3241202195270511'
+              taskNo: '3241202195270511',
+              routeName: '上海-北京',
+              status: '已完成',
+              startTime: '2025-08-13 13:12:34',
+              endTime: '2025-08-13 13:12:34',
+              origin: '上海转运中心',
+              destination: '北京转运中心',
+              prop1: '2个/900公里',
+              prop2: '张三/李四'
             },
             {
-              taskNo: '3241202195270512'
+              taskNo: '3241202195270512',
+              routeName: '上海-北京',
+              status: '已完成',
+              startTime: '2025-08-13 13:12:34',
+              endTime: '2025-08-13 13:12:34',
+              origin: '上海转运中心',
+              destination: '北京转运中心',
+              prop1: '2个/900公里',
+              prop2: '张三/李四'
             },
             {
-              taskNo: '3241202195270513'
+              taskNo: '3241202195270513',
+              routeName: '上海-北京',
+              status: '已完成',
+              startTime: '2025-08-13 13:12:34',
+              endTime: '2025-08-13 13:12:34',
+              origin: '上海转运中心',
+              destination: '北京转运中心',
+              prop1: '2个/900公里',
+              prop2: '张三/李四'
             },
             {
-              taskNo: '3241202195270514'
+              taskNo: '3241202195270514',
+              routeName: '上海-北京',
+              status: '已完成',
+              startTime: '2025-08-13 13:12:34',
+              endTime: '2025-08-13 13:12:34',
+              origin: '上海转运中心',
+              destination: '北京转运中心',
+              prop1: '2个/900公里',
+              prop2: '张三/李四'
             },
             {
-              taskNo: '3241202195270515'
+              taskNo: '3241202195270515',
+              routeName: '上海-北京',
+              status: '已完成',
+              startTime: '2025-08-13 13:12:34',
+              endTime: '2025-08-13 13:12:34',
+              origin: '上海转运中心',
+              destination: '北京转运中心',
+              prop1: '2个/900公里',
+              prop2: '张三/李四'
             },
             {
-              taskNo: '3241202195270516'
+              taskNo: '3241202195270516',
+              routeName: '上海-北京',
+              status: '已完成',
+              startTime: '2025-08-13 13:12:34',
+              endTime: '2025-08-13 13:12:34',
+              origin: '上海转运中心',
+              destination: '北京转运中心',
+              prop1: '2个/900公里',
+              prop2: '张三/李四'
             },
             {
-              taskNo: '3241202195270517'
+              taskNo: '3241202195270517',
+              routeName: '上海-北京',
+              status: '已完成',
+              startTime: '2025-08-13 13:12:34',
+              endTime: '2025-08-13 13:12:34',
+              origin: '上海转运中心',
+              destination: '北京转运中心',
+              prop1: '2个/900公里',
+              prop2: '张三/李四'
             },
             {
-              taskNo: '3241202195270518'
+              taskNo: '3241202195270518',
+              routeName: '上海-北京',
+              status: '已完成',
+              startTime: '2025-08-13 13:12:34',
+              endTime: '2025-08-13 13:12:34',
+              origin: '上海转运中心',
+              destination: '北京转运中心',
+              prop1: '2个/900公里',
+              prop2: '张三/李四'
             },
             {
-              taskNo: '3241202195270519'
+              taskNo: '3241202195270519',
+              routeName: '上海-北京',
+              status: '已完成',
+              startTime: '2025-08-13 13:12:34',
+              endTime: '2025-08-13 13:12:34',
+              origin: '上海转运中心',
+              destination: '北京转运中心',
+              prop1: '2个/900公里',
+              prop2: '张三/李四'
             }
           ])
         }, 500)
