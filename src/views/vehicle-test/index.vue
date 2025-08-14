@@ -47,10 +47,10 @@
           <YawnTest />
         </z-tab-pane>
         <z-tab-pane label="超速测试" name="third">
-          超速测试
+          <OverSpeed />
         </z-tab-pane>
         <z-tab-pane label="车道偏离测试" name="fourth">
-          车道偏离测试
+          <LaneDeparture />
         </z-tab-pane>
       </z-tabs>
       <!-- Footer -->
@@ -64,10 +64,12 @@ import TaskHeader from './components/taskHeader'
 import TireTest from './components/tireTest'
 import YawnTest from './components/yawnTest'
 import TaskFooter from './components/taskFooter'
+import OverSpeed from './components/overSpeed'
+import LaneDeparture from './components/laneDeparture'
 
 export default {
   name: 'VehicleTest',
-  components: { TaskHeader, TireTest, YawnTest, TaskFooter },
+  components: { TaskHeader, TireTest, YawnTest, TaskFooter, OverSpeed, LaneDeparture },
   data() {
     return {
       detailRow: {},
