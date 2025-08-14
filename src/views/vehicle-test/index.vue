@@ -28,21 +28,27 @@
     </template>
     <z-drawer
       title="我是标题"
+      :with-header="false"
       size="60%"
       :reconfirm="reconfirmOptions"
       :visible.sync="drawer"
       :direction="direction"
       @reconfirmCancel="handleCancel"
     >
-      <span>我来啦!</span>
+      <TaskHeader />
+
+      <TaskFooter />
     </z-drawer>
   </s-table-layout>
 </template>
 <script>
 import Config from './config'
+import TaskHeader from './components/taskHeader'
+import TaskFooter from './components/taskFooter'
 
 export default {
   name: 'VehicleTest',
+  components: { TaskHeader, TaskFooter },
   data() {
     return {
       detailRow: {},
