@@ -147,7 +147,7 @@ export default class SpeedLineChart extends Vue {
 <style lang="scss" scoped>
 .speed-line {
   align-items: flex-start;
-  background: #fafbfc;
+  // background: #fafbfc;
   border-radius: 8px;
   box-sizing: border-box;
   display: flex;

@@ -75,7 +75,7 @@ export default class SpeedBandChart extends Vue {
 <style lang="scss" scoped>
 .speed-band {
   align-items: flex-start;
-  background: #fafbfc;
+  // background: #fafbfc;
   border-radius: 8px;
   box-sizing: border-box;
   display: flex;
