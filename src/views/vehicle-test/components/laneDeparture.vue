@@ -2,7 +2,7 @@
  * @Author: houyishuai
  * @Date: 2025-08-14 22:41:33
  * @LastEditors: houyishuai
- * @LastEditTime: 2025-08-15 13:10:52
+ * @LastEditTime: 2025-08-15 17:38:21
  * @Description: 
 -->
 <template>
@@ -12,24 +12,28 @@
         浙A6Z320（车头）
       </div>
       <!-- 左侧信息区 -->
-      <z-col :span="6">
+      <z-col :span="8">
         <VehicleInfoCard title="浙A6Z320（车头）" duration="5分钟" processCount="2次" resultCount="2次" />
       </z-col>
       <!-- 右侧图表区 -->
-      <z-col :span="18">
+      <z-col :span="16">
         <!-- 图表内容 -->
-        <z-row :gutter="16" style=" box-sizing: border-box;height: 214px;">
-          <z-col :span="12" style="height: 100%;">
-            <!-- 车辆视频 -->
-            <div class="video-section">
-              <div class="video-title">实时车辆视频</div>
-              <img class="video-img" src="@/assets/carVideo.png" alt="实时车辆视频" />
-            </div>
-          </z-col>
-          <z-col :span="12" style="height: 100%;">
+        <div class="right-zone">
+          <!-- <z-row :gutter="12" style=" box-sizing: border-box;height: 214px;"> -->
+          <!-- <z-col :span="10" style="height: 100%;"> -->
+          <!-- 车辆视频 -->
+          <div class="video-section">
+            <div class="video-title">实时车辆视频</div>
+            <img class="video-img" src="@/assets/carVideo.png" alt="实时车辆视频" />
+          </div>
+          <!-- </z-col> -->
+          <!-- <z-col :span="12" style="height: 100%;"> -->
+          <div class="chart-section">
             <SpeedLineChart />
-          </z-col>
-        </z-row>
+          </div>
+          <!-- </z-col> -->
+          <!-- </z-row> -->
+        </div>
       </z-col>
     </z-row>
   </z-card>
@@ -67,9 +71,24 @@ export default class VehicleTestDetail extends Vue {
       display: flex;
     }
   }
+  .right-zone {
+    align-items: center;
+    border: 1px solid #e4e7ed;
+    border-radius: 8px;
+    display: flex;
+    height: 100%;
+    justify-content: space-around;
+    padding: 10px;
+  }
 }
 .video-section {
-  margin-bottom: 24px;
+  // margin-bottom: 24px;
+  align-items: flex-end;
+  // background: #fafbfc;
+  border-radius: 8px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 15px 20px 0;
   .video-title {
     color: #222;
     font-size: 16px;
@@ -80,8 +99,12 @@ export default class VehicleTestDetail extends Vue {
     border-radius: 16px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     display: block;
-    max-width: 480px;
-    width: 100%;
+    height: 151px;
+    // max-width: 480px;
+    width: 268px;
   }
+}
+.chart-section {
+  width: 50%;
 }
 </style>
