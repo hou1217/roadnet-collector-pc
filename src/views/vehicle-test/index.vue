@@ -341,5 +341,8 @@ export default {
     font-weight: 600;
     margin-bottom: 10px;
   }
+  .z-tabs {
+    height: auto !important;
+  }
 }
 </style>
