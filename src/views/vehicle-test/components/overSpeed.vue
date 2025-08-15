@@ -1,3 +1,10 @@
+<!--
+ * @Author: houyishuai
+ * @Date: 2025-08-14 22:41:33
+ * @LastEditors: houyishuai
+ * @LastEditTime: 2025-08-15 13:10:13
+ * @Description: 
+-->
 <template>
   <z-card class="vehicle-test-detail-card">
     <z-row :gutter="24">
@@ -42,7 +49,7 @@ export default class VehicleTestDetail extends Vue {
 .vehicle-test-detail-card {
   border-radius: 12px;
   height: 300px;
-  margin-top: 26px;
+  margin-top: 10px;
   .vehicle-title {
     color: #222;
     font-size: 20px;
