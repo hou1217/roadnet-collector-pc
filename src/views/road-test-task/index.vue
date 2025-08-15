@@ -145,14 +145,26 @@
 import { Vue, Component, Watch } from 'vue-property-decorator'
 import ZMap from '@zto-maps/ZMap-X/dist/ZMap'
 import * as echarts from 'echarts'
+import { getTaskById } from '@/api/roadnet'
 
 @Component
 export default class TaskHeader extends Vue {
+  taskInfo: any = {
+    taskName: '潍坊-无锡班车线路测试任务',
+    roadSection: '京沪高速/长深高速',
+    mileage: 'K234+500 - K245+800',
+    collectTime: '2024-12-31 03:30:25',
+    roadLevel: '高速公路',
+    testDuration: '48 分钟',
+    averageSpeed: '85.6 km/h',
+    roadScore: '92',
+    overallScore: '88'
+  }
+
   activeTimeRange = '周'
 
   map: any
 
-  // 导出按钮点击事件
   onExport() {
     // this.$zmi?.message.success('导出功能待实现')
   }
@@ -161,11 +173,19 @@ export default class TaskHeader extends Vue {
     this.initDoughnutChart()
     this.initLineChart()
     this.initMap()
+    this.initTaskInfo()
   }
 
   @Watch('activeTimeRange')
   onTimeRangeChange() {
     this.initLineChart()
+  }
+
+  async initTaskInfo() {
+    const taskId = this.$route.query.taskId || '1'
+    const res = await getTaskById({ taskId })
+    this.taskInfo = res.data || {}
+    console.log(this.taskInfo)
   }
 
   initLineChart() {
