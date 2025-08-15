@@ -4,8 +4,8 @@ const errorCallBack = (message: string) => {
   console.log(`${message || '接口传参错误'}`) // 正式使用时使用$message提示
 }
 
-const APP_ID = 'ztBq_Lfy-8uznd2idlPE-gK'
-const APP_SECRET = 'IEEDBYxBtph0ZKyOYzFrcQ4qwPYxiUiA'
+export const APP_ID = 'ztBq_Lfy-8uznd2idlPE-gK'
+export const APP_SECRET = 'IEEDBYxBtph0ZKyOYzFrcQ4qwPYxiUiA'
 
 async function request(method: string, path: string, data: any, config = {}, type = 'json', timeout = 20000) {
   if (!isValidRequest(method, path, data, config, type)) {
@@ -17,8 +17,10 @@ async function request(method: string, path: string, data: any, config = {}, typ
     const headers: HeadersInit = {
       'Content-Type': type === 'json' ? 'application/json' : 'application/json',
       Authorization: localStorage.getItem('accessToken'),
-      ...config.headers
+      ...config.headers,
+      'x-dubbo-tag': 'ztdtkfptv1776fat'
     }
+    console.log(headers, '===')
     const body = method.toLowerCase() !== 'get' ? JSON.stringify(data) : undefined
 
     return {
@@ -41,7 +43,6 @@ async function request(method: string, path: string, data: any, config = {}, typ
 
     if (statusCode === 'S208') {
       redirectLogin()
-      getAccessToken()
     }
 
     return res
@@ -57,30 +58,10 @@ async function request(method: string, path: string, data: any, config = {}, typ
     window.open(loginUrl, '_blank')
   }
 
-  // 获取accessToken
-  async function getAccessToken() {
-    // 从url中获取query参数code的值
-    const urlParams = new URLSearchParams(window.location.search)
-    const code = urlParams.get('code')
-    const redirectUrl = encodeURIComponent(`${origin}/road-test-task`)
-
-    const authUrl = `${getEnv().accessTokenServe}`
-    const params = {
-      app_id: APP_ID,
-      app_secret: APP_SECRET,
-      code,
-      grant_type: 'authorization_code',
-      redirectUrl
-    }
-    const res = await get(authUrl, { ...params })
-    console.log(res)
-    // 请求一账通获取accessToken
-  }
-
   const controller = new AbortController()
   const url = buildUrl(path, data, method)
   const initConfig: any = buildInitConfig(method, data, config, controller.signal, type)
-
+  console.log(initConfig, 111)
   const id = setTimeout(() => controller.abort(), timeout)
 
   try {

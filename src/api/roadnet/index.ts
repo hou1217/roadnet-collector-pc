@@ -1,8 +1,22 @@
-import { post } from '@/utils/fetch'
+import { get } from '@/utils/fetch'
 import { getEnv } from '@zto/zmi'
 
+export const getTaskList = async (params?: any) => {
+  const res = await get(`${getEnv().serve}/collect/task/page`, { ...params })
+  return res
+}
+
 export const getTaskById = async (params: any) => {
-  console.log(getEnv().serve)
-  const res = await post(`${getEnv().serve}/collect/task/queryById`, params)
+  const res = await get(`${getEnv().serve}/collect/task/queryById`, { ...params })
+  return res
+}
+
+export const getCollectRecord = async (params: any) => {
+  const res = await get(`${getEnv().serve}/collect/record/page`, { ...params })
+  return res
+}
+
+export const getCollectTrend = async (params: any) => {
+  const res = await get(`${getEnv().serve}/collect/trend`, { ...params })
   return res
 }

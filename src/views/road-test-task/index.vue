@@ -5,20 +5,20 @@
         <!-- 左侧信息 -->
         <z-col>
           <div class="task-title">
-            潍坊-无锡班车线路测试任务
+            {{ taskInfo.taskName }}
           </div>
           <z-descriptions :column="4" size="small" direction="vertical">
             <z-descriptions-item label="高速公路名称">
-              京沪高速/长深高速
+              {{ taskInfo.roadSection }}
             </z-descriptions-item>
             <z-descriptions-item label="路段里程">
-              K234+500 - K245+800
+              {{ taskInfo.mileage }}
             </z-descriptions-item>
             <z-descriptions-item label="采集时间">
-              2024-12-31 03:30:25
+              {{ taskInfo.collectTime }}
             </z-descriptions-item>
             <z-descriptions-item label="路段等级">
-              高速公路
+              {{ taskInfo.roadLevel }}
             </z-descriptions-item>
           </z-descriptions>
         </z-col>
@@ -36,28 +36,28 @@
         <z-col :span="6">
           <z-card shadow="hover">
             <div class="stat-title">测试时长</div>
-            <div class="stat-value">48 分钟</div>
-            <div class="stat-desc">轨迹里程时长：45分钟</div>
+            <div class="stat-value">{{ taskInfo.planTime }}</div>
+            <div class="stat-desc">标准测试时长：{{ taskInfo.mileage }}</div>
           </z-card>
         </z-col>
         <z-col :span="6">
           <z-card shadow="hover">
             <div class="stat-title">平均车速</div>
-            <div class="stat-value">85.6 km/h</div>
-            <div class="stat-desc">最快100km/h</div>
+            <div class="stat-value">{{ taskInfo.avgSpeed }} km/h</div>
+            <div class="stat-desc">限速 {{ taskInfo.maxSpeed }} km/h</div>
           </z-card>
         </z-col>
         <z-col :span="6">
           <z-card shadow="hover">
             <div class="stat-title">路况评分</div>
-            <div class="stat-value">92</div>
+            <div class="stat-value">{{ taskInfo.roadRating }}</div>
             <div class="stat-desc"><z-tag type="success">优良路段</z-tag></div>
           </z-card>
         </z-col>
         <z-col :span="6">
           <z-card shadow="hover">
             <div class="stat-title">整体评分</div>
-            <div class="stat-value">88</div>
+            <div class="stat-value">{{ taskInfo.totalRating }}</div>
             <div class="stat-desc"><z-tag type="info">综合评定</z-tag></div>
           </z-card>
         </z-col>
@@ -75,9 +75,9 @@
             <div class="card-header">
               <div class="stat-title">数据采集趋势</div>
               <z-radio-group v-model="activeTimeRange" size="mini">
-                <z-radio-button label="日"></z-radio-button>
-                <z-radio-button label="周"></z-radio-button>
-                <z-radio-button label="月"></z-radio-button>
+                <z-radio-button :label="1">日</z-radio-button>
+                <z-radio-button :label="2">周</z-radio-button>
+                <z-radio-button :label="3">月</z-radio-button>
               </z-radio-group>
             </div>
             <div ref="lineChart" class="line-chart"></div>
@@ -88,30 +88,30 @@
           <z-row :gutter="16" class="dashboard-map-top-cards">
             <z-col :span="12">
               <z-card shadow="hover" class="mini-stat-card">
-                <div class="stat-title">测试时长</div>
-                <div class="stat-value">48 分钟</div>
-                <div class="stat-desc">轨迹里程时长：45分钟</div>
+                <div class="stat-title">限速信息</div>
+                <div class="stat-value">{{ taskInfo.totalLimitSpeed }}</div>
+                <div class="stat-desc">今日采集 {{ taskInfo.collectLimitSpeed }}</div>
               </z-card>
             </z-col>
             <z-col :span="12">
               <z-card shadow="hover" class="mini-stat-card">
-                <div class="stat-title">平均车速</div>
-                <div class="stat-value">85.6 km/h</div>
-                <div class="stat-desc">最快100km/h</div>
+                <div class="stat-title">限重信息</div>
+                <div class="stat-value">{{ taskInfo.totalLimitWeight }}</div>
+                <div class="stat-desc">今日采集 {{ taskInfo.collectLimitWeight }}</div>
               </z-card>
             </z-col>
             <z-col :span="12">
               <z-card shadow="hover" class="mini-stat-card">
-                <div class="stat-title">路况评分</div>
-                <div class="stat-value">92</div>
-                <div class="stat-desc"><z-tag type="success">优良路段</z-tag></div>
+                <div class="stat-title">限高信息</div>
+                <div class="stat-value">{{ taskInfo.totalLimitHeight }}</div>
+                <div class="stat-desc">今日采集 {{ taskInfo.collectLimitHeight }}</div>
               </z-card>
             </z-col>
             <z-col :span="12">
               <z-card shadow="hover" class="mini-stat-card">
-                <div class="stat-title">整体评分</div>
-                <div class="stat-value">88</div>
-                <div class="stat-desc"><z-tag type="info">综合得分</z-tag></div>
+                <div class="stat-title">限宽信息</div>
+                <div class="stat-value">{{ taskInfo.totalLimitWide }}</div>
+                <div class="stat-desc">今日采集 {{ taskInfo.collectLimitWide }}</div>
               </z-card>
             </z-col>
           </z-row>
@@ -128,13 +128,36 @@
       <z-card shadow="hover" class="dashboard-table">
         <div class="stat-title">数据采集记录</div>
         <z-table :data="tableData" border>
-          <z-table-column prop="index" label="排序" width="60" />
-          <z-table-column prop="time" label="采集时间" width="180" />
-          <z-table-column prop="type" label="采集类型" width="100" />
-          <z-table-column prop="location" label="位置描述" />
-          <z-table-column prop="value" label="采集值" width="100" />
-          <z-table-column prop="result" label="测试结果" width="100" />
-          <z-table-column prop="action" label="操作" width="80" />
+          <z-table-column label="序号" width="60">
+            <template slot-scope="scope">
+              {{ scope.$index + 1 }}
+            </template>
+          </z-table-column>
+          <z-table-column prop="collectTime" label="采集时间" width="180" />
+          <z-table-column
+            prop="type"
+            label="采集类型"
+            width="100"
+            :filters="typeFilters"
+            :filter-method="filterType"
+            filter-placement="bottom-end"
+          >
+            <template slot-scope="scope">
+              {{ typeMap[Number(scope.row.type)] || '-' }}
+            </template>
+          </z-table-column>
+          <z-table-column prop="address" label="位置信息" with="100" />
+          <z-table-column prop="collectValue" label="采集值" width="100" />
+          <z-table-column prop="collectResult" label="测试结果" width="100">
+            <template slot-scope="scope">
+              <z-tag :type="getResultTagType(scope.row.collectResult)" effect="plain" size="mini">
+                {{ resultMap[Number(scope.row.collectResult)] || '-' }}
+              </z-tag>
+            </template>
+          </z-table-column>
+          <z-table-column label="操作" width="80">
+            <z-button type="text" size="small">定位</z-button>
+          </z-table-column>
         </z-table>
       </z-card>
     </div>
@@ -145,53 +168,220 @@
 import { Vue, Component, Watch } from 'vue-property-decorator'
 import ZMap from '@zto-maps/ZMap-X/dist/ZMap'
 import * as echarts from 'echarts'
-import { getTaskById } from '@/api/roadnet'
+import { getTaskById, getTaskList, getCollectRecord, getCollectTrend } from '@/api/roadnet'
+import { getToken } from '@/api/common'
+import { getQueryParam } from '@/utils'
 
 @Component
-export default class TaskHeader extends Vue {
+export default class RoadTestTask extends Vue {
   taskInfo: any = {
     taskName: '潍坊-无锡班车线路测试任务',
     roadSection: '京沪高速/长深高速',
     mileage: 'K234+500 - K245+800',
     collectTime: '2024-12-31 03:30:25',
     roadLevel: '高速公路',
-    testDuration: '48 分钟',
-    averageSpeed: '85.6 km/h',
-    roadScore: '92',
-    overallScore: '88'
+
+    planTime: '48 分钟', // 测试时长
+    avgSpeed: '85.6 km/h', // 平均车速
+    maxSpeed: '100 km/h', // 最高限速
+    roadRating: '92', // 路况评分
+    totalRating: '88', // 整体评分
+
+    totalLimitSpeed: 2345, // 限速信息
+    collectLimitSpeed: 125, // 今日采集限速
+    totalLimitWeight: 1789, // 限重信息
+    collectLimitWeight: 95, // 今日采集限重
+    totalLimitHeight: 1234, // 限高信息
+    collectLimitHeight: 45, // 今日采集限高信息
+    totalLimitWide: 856, // 限宽信息
+    collectLimitWide: 45 // 今日采集限宽信息
   }
 
-  activeTimeRange = '周'
+  activeTimeRange = '1' // 1=日，2=周，3=月
 
-  map: any
+  // 表格数据占位
+  tableData: any[] = [
+    {
+      type: 1, // 1=限速，2=限重，3=限高，4=限宽，5=禁行，6=施工
+      address: '北京市海淀区',
+      collectTime: '2024-01-01 12:00:00',
+      collectValue: '100 km/h',
+      collectResult: 1 // 1=通过，2=待复核，3=异常
+    }
+  ]
 
-  onExport() {
-    // this.$zmi?.message.success('导出功能待实现')
+  trendData: any
+
+  typeMap: any = {
+    1: '限速',
+    2: '限重',
+    3: '限高',
+    4: '限宽',
+    5: '禁行',
+    6: '施工'
+  }
+
+  resultMap: any = {
+    1: '通过',
+    2: '待复核',
+    3: '异常'
+  }
+
+  scope: any
+
+  pageSize: any
+
+  currentPage: any
+
+  typeFilters = [
+    { text: '限速', value: 1 },
+    { text: '限重', value: 2 },
+    { text: '限高', value: 3 },
+    { text: '限宽', value: 4 },
+    { text: '禁行', value: 5 },
+    { text: '施工', value: 6 }
+  ]
+
+  @Watch('activeTimeRange')
+  onTimeRangeChange() {
+    this.fetchTrendData()
   }
 
   mounted() {
     this.initDoughnutChart()
     this.initLineChart()
     this.initMap()
-    this.initTaskInfo()
+    this.init()
   }
 
-  @Watch('activeTimeRange')
-  onTimeRangeChange() {
+  async init() {
+    const code = getQueryParam('code')
+    if (code) {
+      // 正在换 token，阻止业务请求
+      await this.fetchAccessToken(code)
+      // 现在可以正常发业务请求
+      this.fetchBusinessData()
+    } else {
+      // 没有 code，直接发业务请求
+      this.fetchBusinessData()
+    }
+  }
+
+  // 请求业务数据
+  fetchBusinessData() {
+    // 任务详情
+    this.initTaskInfo()
+
+    // 数据采集趋势
+    this.fetchTrendData()
+
+    // 数据采集记录
+    this.fetchTableData()
+  }
+
+  async fetchAccessToken(code: string) {
+    const origin = window.location.origin
+    const redirectUrl = encodeURIComponent(`${origin}/road-test-task`)
+    const res = await getToken({ code, redirectUrl })
+  }
+
+  // 任务详情
+  async initTaskInfo() {
+    // const res = await getTaskList()
+
+    const id = getQueryParam('id')
+    try {
+      const res = await getTaskById({ id })
+      this.taskInfo = res || this.taskInfo
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  // 请求数据采集趋势
+  async fetchTrendData() {
+    // type: 1=日, 2=周, 3=月
+    const res = await getCollectTrend({ type: this.activeTimeRange })
+    this.trendData = res || []
     this.initLineChart()
   }
 
-  async initTaskInfo() {
-    const taskId = this.$route.query.taskId || '1'
-    const res = await getTaskById({ taskId })
-    this.taskInfo = res.data || {}
-    console.log(this.taskInfo)
+  // 请求数据采集记录
+  async fetchTableData() {
+    const res = await getCollectRecord({
+      pageSize: this.pageSize,
+      currentPage: this.currentPage,
+      collectCode: this.taskInfo.id
+    })
+    // 帮我生成几条默认数据
+    this.tableData = res || []
   }
 
+  // 测试结果统计
+  initDoughnutChart() {
+    const pieData = [
+      { value: 32, name: '限制区域', itemStyle: { color: '#3B7CFF' } },
+      { value: 18, name: '限重区域', itemStyle: { color: '#4DC3FF' } },
+      { value: 12, name: '限高区域', itemStyle: { color: '#7B8B9C' } },
+      { value: 12, name: '限宽区域', itemStyle: { color: '#3AC6A8' } },
+      { value: 10, name: '禁止货车通行', itemStyle: { color: '#FF5B7F' } },
+      { value: 13, name: '施工区域', itemStyle: { color: '#FFB44D' } }
+    ]
+    const chartDom = this.$refs.doughnutChart as HTMLDivElement
+    if (!chartDom) return
+    const myChart = echarts.init(chartDom)
+    myChart.setOption({
+      tooltip: {
+        trigger: 'item'
+      },
+      legend: {
+        orient: 'vertical',
+        right: '15%',
+        top: 'center',
+        itemWidth: 10,
+        itemHeight: 10,
+        textStyle: { fontSize: 14 },
+        data: pieData.map(item => item.name),
+        formatter(name: string) {
+          const item = pieData.find(d => d.name === name)
+          return `${name}  ${item ? item.value : ''} %`
+        }
+      },
+      series: [
+        {
+          name: '区域类型',
+          type: 'pie',
+          radius: ['50%', '70%'],
+          center: ['25%', '50%'],
+          avoidLabelOverlap: false,
+          label: {
+            show: true,
+            position: 'center',
+            formatter: '{b|396}\n{c|总量}',
+            rich: {
+              b: { fontSize: 32, fontWeight: 600, color: '#222' },
+              c: { fontSize: 16, color: '#888', padding: [8, 0, 0, 0] }
+            }
+          },
+          emphasis: {
+            label: { show: true, fontSize: 32, fontWeight: 'bold' }
+          },
+          labelLine: { show: false },
+          data: pieData
+        }
+      ]
+    })
+  }
+
+  // 请求数据采集趋势
   initLineChart() {
     const chartDom = this.$refs.lineChart as HTMLDivElement
     if (!chartDom) return
     const myChart = echarts.init(chartDom)
+    console.log(this.trendData)
+    const xData = (this.trendData && this.trendData.map((item: any) => item.time)) || []
+    const normalData = (this.trendData && this.trendData.map((item: any) => item.normal_num)) || []
+    const errorData = (this.trendData && this.trendData.map((item: any) => item.error_num)) || []
     const option = {
       tooltip: {
         trigger: 'axis'
@@ -215,6 +405,8 @@ export default class TaskHeader extends Vue {
           type: 'line',
           stack: '总量',
           areaStyle: {},
+          lineStyle: { color: '#3ac67c' },
+          itemStyle: { color: '#3ac67c' },
           data: [120, 132, 101, 134, 190, 230, 210]
         },
         {
@@ -222,100 +414,44 @@ export default class TaskHeader extends Vue {
           type: 'line',
           stack: '总量',
           areaStyle: {},
-          data: [80, 92, 71, 94, 120, 130, 110]
+          data: [80, 92, 71, 94, 120, 130, 110],
+          lineStyle: { color: '#f56c6c' }, // 红色
+          itemStyle: { color: '#f56c6c' }
         }
       ]
     }
     myChart.setOption(option)
   }
 
-  initDoughnutChart() {
-    const chartDom = this.$refs.doughnutChart as HTMLDivElement
-    if (!chartDom) return
-    const myChart = echarts.init(chartDom)
-    myChart.setOption({
-      tooltip: {
-        trigger: 'item'
-      },
-      legend: {
-        orient: 'vertical',
-        right: '15%',
-        top: 'center',
-        itemWidth: 10,
-        itemHeight: 10,
-        textStyle: { fontSize: 14 }
-      },
-      series: [
-        {
-          name: '区域类型',
-          type: 'pie',
-          radius: ['50%', '70%'],
-          center: ['25%', '50%'],
-          avoidLabelOverlap: false,
-          label: {
-            show: true,
-            position: 'center',
-            formatter: '{b|396}\n{c|总量}',
-            rich: {
-              b: { fontSize: 32, fontWeight: 600, color: '#222' },
-              c: { fontSize: 16, color: '#888', padding: [8, 0, 0, 0] }
-            }
-          },
-          emphasis: {
-            label: { show: true, fontSize: 32, fontWeight: 'bold' }
-          },
-          labelLine: { show: false },
-          data: [
-            { value: 32, name: '限制区域', itemStyle: { color: '#3B7CFF' } },
-            { value: 18, name: '限重区域', itemStyle: { color: '#4DC3FF' } },
-            { value: 12, name: '限高区域', itemStyle: { color: '#7B8B9C' } },
-            { value: 12, name: '限宽区域', itemStyle: { color: '#3AC6A8' } },
-            { value: 10, name: '禁止货车通行', itemStyle: { color: '#FF5B7F' } },
-            { value: 13, name: '施工区域', itemStyle: { color: '#FFB44D' } }
-          ]
-        }
-      ]
-    })
-  }
-
   initMap() {
-    this.map = new ZMap.Map({
+    const map = new ZMap.Map({
       container: 'map',
       center: [103.7830633610281, 39.025726960645954],
       zoom: 3
     })
+    map.addControl(new ZMap.FullscreenControl(), 'top-right')
   }
 
-  // 表格数据占位
-  tableData = [
-    {
-      index: 1,
-      time: '2024-12-31 03:50:25',
-      type: '测速',
-      location: '山东省潍坊市北海路15号',
-      value: '60km/h',
-      result: '通过',
-      action: '定位'
-    },
-    {
-      index: 2,
-      time: '2024-12-31 03:57:25',
-      type: '测距',
-      location: '山东省潍坊市荣萍高速上行段',
-      value: '15桩',
-      result: '待审核',
-      action: '定位'
-    },
-    {
-      index: 3,
-      time: '2024-12-31 04:30:25',
-      type: '测高',
-      location: '山东省潍坊市北海路15号',
-      value: '4.5米',
-      result: '异常',
-      action: '定位'
+  filterType(value: number, row: any) {
+    return Number(row.type) === value
+  }
+
+  getResultTagType(val: number) {
+    switch (Number(val)) {
+      case 1:
+        return 'success' // 通过：绿色
+      case 2:
+        return 'warning' // 待复核：橙色
+      case 3:
+        return 'danger' // 异常：红色
+      default:
+        return 'info'
     }
-  ]
+  }
+
+  onExport() {
+    // this.$zmi?.message.success('导出功能待实现')
+  }
 }
 </script>
 
