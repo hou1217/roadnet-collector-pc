@@ -37,7 +37,7 @@
       @reconfirmCancel="handleCancel"
     >
       <!-- Header -->
-      <TaskHeader />
+      <TaskHeader :taskId="detailRow.taskNo" />
       <!-- Body -->
       <z-tabs v-model="activeName" @tab-click="handleClick">
         <z-tab-pane label="胎温测试" name="first">
