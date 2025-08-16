@@ -20,7 +20,6 @@ async function request(method: string, path: string, data: any, config = {}, typ
       ...config.headers,
       'x-dubbo-tag': 'ztdtkfptv1776fat'
     }
-    console.log(headers, '===')
     const body = method.toLowerCase() !== 'get' ? JSON.stringify(data) : undefined
 
     return {
@@ -38,7 +37,6 @@ async function request(method: string, path: string, data: any, config = {}, typ
     }
 
     const res = await response.json()
-
     const statusCode = res?.statusCode
 
     if (statusCode === 'S208') {
@@ -52,7 +50,6 @@ async function request(method: string, path: string, data: any, config = {}, typ
   function redirectLogin() {
     const origin = window.location.origin
     const authUrl = `${getEnv().authServe}`
-    console.log(`${origin}`)
     const redirectUrl = encodeURIComponent(`${origin}/road-test-task`)
     const loginUrl = `${authUrl}?app_id=${APP_ID}&redirect_url=${redirectUrl}`
     window.open(loginUrl, '_blank')
@@ -61,7 +58,6 @@ async function request(method: string, path: string, data: any, config = {}, typ
   const controller = new AbortController()
   const url = buildUrl(path, data, method)
   const initConfig: any = buildInitConfig(method, data, config, controller.signal, type)
-  console.log(initConfig, 111)
   const id = setTimeout(() => controller.abort(), timeout)
 
   try {
