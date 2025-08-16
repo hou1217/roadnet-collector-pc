@@ -1,4 +1,5 @@
 import { getEnv } from '@zto/zmi'
+import { refreshToken } from '@/api/common'
 
 const errorCallBack = (message: string) => {
   console.log(`${message || '接口传参错误'}`) // 正式使用时使用$message提示
@@ -7,16 +8,45 @@ const errorCallBack = (message: string) => {
 export const APP_ID = 'ztBq_Lfy-8uznd2idlPE-gK'
 export const APP_SECRET = 'IEEDBYxBtph0ZKyOYzFrcQ4qwPYxiUiA'
 
+// 检查并刷新token
+let isRefreshing = false
+async function checkAndRefreshToken() {
+  const expiredTime = localStorage.getItem('expiredTime')
+  const refreshTokenStr = localStorage.getItem('refreshToken')
+  if (expiredTime && refreshTokenStr) {
+    const now = new Date().getTime()
+    const expired = new Date(expiredTime).getTime()
+    if (now > expired && !isRefreshing) {
+      isRefreshing = true
+      try {
+        const res = await refreshToken({ refreshToken: refreshTokenStr })
+        if (res.data) {
+          localStorage.setItem('accessToken', String(res.data.access_token))
+          localStorage.setItem('expiredTime', String(res.data.expired_time))
+          localStorage.setItem('refreshToken', String(res.data.refresh_token))
+        }
+      } catch (error) {
+        console.error('Failed to refresh token', error)
+        // redirectLogin()
+      } finally {
+        isRefreshing = false
+      }
+    }
+  }
+}
+
 async function request(method: string, path: string, data: any, config = {}, type = 'json', timeout = 20000) {
   if (!isValidRequest(method, path, data, config, type)) {
     errorCallBack('Invalid request parameters')
     return
   }
 
+  await checkAndRefreshToken()
+
   function buildInitConfig(method: string, data: any, config: any, signal: AbortSignal, type: string) {
     const headers: HeadersInit = {
       'Content-Type': type === 'json' ? 'application/json' : 'application/json',
-      Authorization: localStorage.getItem('accessToken'),
+      'x-iam-token': localStorage.getItem('accessToken') || '',
       ...config.headers,
       'x-dubbo-tag': 'ztdtkfptv1776fat'
     }

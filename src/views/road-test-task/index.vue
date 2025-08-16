@@ -236,27 +236,33 @@ export default class RoadTestTask extends Vue {
   }
 
   // 请求业务数据
-  fetchBusinessData() {
+  async fetchBusinessData() {
+    // 任务列表
+    // const res = await getTaskList()
+
     // 任务详情
-    this.initTaskInfo()
+    await this.initTaskInfo()
 
     // 数据采集趋势
-    this.fetchTrendData()
+    await this.fetchTrendData()
 
     // 数据采集记录
-    this.fetchTableData()
+    await this.fetchTableData()
   }
 
   async fetchAccessToken(code: string) {
     const origin = window.location.origin
     const redirectUrl = encodeURIComponent(`${origin}/road-test-task`)
     const res = await getToken({ code, redirectUrl })
+    if (res.data) {
+      localStorage.setItem('accessToken', String(res.data.access_token))
+      localStorage.setItem('expiredTime', String(res.data.expired_time))
+      localStorage.setItem('refreshToken', String(res.data.refresh_token))
+    }
   }
 
   // 任务详情
   async initTaskInfo() {
-    // const res = await getTaskList()
-
     const id = getQueryParam('id')
     try {
       const res = await getTaskById({ id })
@@ -272,7 +278,6 @@ export default class RoadTestTask extends Vue {
       const total: number = this.taskInfo.testPoint
 
       const geom: any = this.taskInfo.geom && JSON.parse(this.taskInfo.geom as string)
-      console.log(geom)
       this.$nextTick(() => {
         // 测试结果统计
         initDoughnutChart(this.$refs.doughnutChart as HTMLDivElement, pieData, total)
