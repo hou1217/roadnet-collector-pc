@@ -100,7 +100,9 @@
             filter-placement="bottom-end"
           >
             <template slot-scope="scope">
-              {{ typeMap[Number(scope.row.type)] || '-' }}
+              <z-tag type="primary" effect="plain" size="mini">
+                {{ typeMap[Number(scope.row.type)] || '-' }}
+              </z-tag>
             </template>
           </z-table-column>
           <z-table-column prop="address" label="位置信息" with="100" />
