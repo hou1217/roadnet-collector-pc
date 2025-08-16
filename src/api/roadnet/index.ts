@@ -3,6 +3,7 @@ import { getEnv } from '@zto/zmi'
 
 export const getTaskList = async (params?: any) => {
   const res = await get(`${getEnv().serve}/collect/task/page`, { ...params })
+
   return res
 }
 
@@ -12,7 +13,7 @@ export const getTaskById = async (params: any) => {
 }
 
 export const getCollectRecord = async (params: any) => {
-  const res = await get(`${getEnv().serve}/collect/record/page`, { ...params })
+  const res = await get(`${getEnv().serve}/collect/task/record`, { ...params })
   return res
 }
 
