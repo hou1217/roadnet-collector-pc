@@ -269,7 +269,7 @@ export default class RoadTestTask extends Vue {
       const res = await getTaskById({ id })
       this.taskInfo = res || this.taskInfo
       const pieData = [
-        { value: this.taskInfo.collectLimitSpeed, name: '限制区域', itemStyle: { color: '#3B7CFF' } },
+        { value: this.taskInfo.collectLimitSpeed, name: '限速区域', itemStyle: { color: '#3B7CFF' } },
         { value: this.taskInfo.collectLimitWeight, name: '限重区域', itemStyle: { color: '#4DC3FF' } },
         { value: this.taskInfo.collectLimitHeight, name: '限高区域', itemStyle: { color: '#7B8B9C' } },
         { value: this.taskInfo.collectLimitWide, name: '限宽区域', itemStyle: { color: '#3AC6A8' } },
