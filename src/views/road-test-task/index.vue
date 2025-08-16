@@ -53,7 +53,6 @@
             <div class="card-header">
               <div class="stat-title">数据采集趋势</div>
               <z-radio-group v-model="activeTimeRange" size="mini">
-                <z-radio-button :label="1">日</z-radio-button>
                 <z-radio-button :label="2">周</z-radio-button>
                 <z-radio-button :label="3">月</z-radio-button>
               </z-radio-group>
@@ -163,7 +162,7 @@ export default class RoadTestTask extends Vue {
     collectLimitWide: 45 // 今日采集限宽信息
   }
 
-  activeTimeRange = '1' // 1=日，2=周，3=月
+  activeTimeRange = '2' // 1=日，2=周，3=月
 
   // 表格数据占位
   tableData: any[] = [
@@ -283,9 +282,7 @@ export default class RoadTestTask extends Vue {
         initDoughnutChart(this.$refs.doughnutChart as HTMLDivElement, pieData, total)
 
         // 地图轨迹展示
-        this.map.on('load', () => {
-          initMapTrack(this.map, geom)
-        })
+        initMapTrack(this.map, geom)
       })
     } catch (error) {
       console.log(error)

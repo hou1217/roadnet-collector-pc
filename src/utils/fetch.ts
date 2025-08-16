@@ -8,6 +8,18 @@ const errorCallBack = (message: string) => {
 export const APP_ID = 'ztBq_Lfy-8uznd2idlPE-gK'
 export const APP_SECRET = 'IEEDBYxBtph0ZKyOYzFrcQ4qwPYxiUiA'
 
+let isRedirecting = false
+// 跳转一账通登录页
+function redirectLogin() {
+  if (isRedirecting) return
+  isRedirecting = true
+  const origin = window.location.origin
+  const authUrl = `${getEnv().authServe}`
+  const redirectUrl = encodeURIComponent(`${origin}/road-test-task`)
+  const loginUrl = `${authUrl}?app_id=${APP_ID}&redirect_url=${redirectUrl}`
+  window.open(loginUrl, '_blank')
+}
+
 // 检查并刷新token
 let isRefreshing = false
 async function checkAndRefreshToken() {
@@ -74,15 +86,6 @@ async function request(method: string, path: string, data: any, config = {}, typ
     }
 
     return res
-  }
-
-  // 跳转一账通登录页
-  function redirectLogin() {
-    const origin = window.location.origin
-    const authUrl = `${getEnv().authServe}`
-    const redirectUrl = encodeURIComponent(`${origin}/road-test-task`)
-    const loginUrl = `${authUrl}?app_id=${APP_ID}&redirect_url=${redirectUrl}`
-    window.open(loginUrl, '_blank')
   }
 
   const controller = new AbortController()
