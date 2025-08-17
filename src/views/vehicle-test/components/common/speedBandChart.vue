@@ -87,7 +87,7 @@ export default class SpeedBandChart extends Vue {
           barWidth: 30,
           itemStyle: {
             color: (params: any) => {
-              const colors = ['#fbe4e4', '#f8bfbf', '#f88c8c', '#f55c5c', '#e53a3a', '#c91c1c', '#a80000']
+              const colors = ['#fbe4e4', '#f8bfbf', '#f88c8c', '#f55c5c', '#e53a3a', '#c91c1c', '#a80000', '#8b0000']
               return colors[params.dataIndex] || '#fbe4e4'
             }
           },
@@ -141,7 +141,6 @@ export default class SpeedBandChart extends Vue {
           }
         }
       ]
-      // tooltip: { show: false }
     }
     this.chartInstance.setOption(option)
 
