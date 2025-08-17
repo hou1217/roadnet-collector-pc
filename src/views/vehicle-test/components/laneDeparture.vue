@@ -64,6 +64,7 @@ export default class VehicleTestDetail extends Vue {
     font-weight: 600;
     margin-bottom: 10px;
     padding-left: 12px;
+    text-align: center;
   }
   .charts-area {
     padding: 24px 24px 0 0;
