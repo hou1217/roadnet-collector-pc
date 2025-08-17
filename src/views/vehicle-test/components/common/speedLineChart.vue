@@ -162,7 +162,7 @@ export default class SpeedLineChart extends Vue {
     text-align: center;
   }
   .echart-line {
-    height: 150px;
+    height: 163px;
     min-width: 0;
     // 确保容器有明确的定位上下文
     position: relative;
