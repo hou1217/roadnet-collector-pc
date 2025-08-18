@@ -17,7 +17,8 @@ const envObj: Record<Env, Property> = {
   // 预发
   PRE: {
     frontDomain: [],
-    serve: ''
+    serve: 'http://zmap-openapi.gw.zt-express.com',
+    authServe: 'https://iam-web.zto.com/oauth2'
   },
   // 集成测试
   SIT: {
