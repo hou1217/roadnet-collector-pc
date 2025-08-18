@@ -11,20 +11,15 @@ export interface Property {
 const envObj: Record<Env, Property> = {
   // 生产
   PROD: {
-    frontDomain: [
-      'https://roadnet.zto.com',
-      'https://roadnet.office.ztosys.com/',
-      'http://roadnet.zto.com',
-      'http://roadnet.office.ztosys.com/'
-    ],
-    serve: 'http://zmap-openapi.gw.zt-express.com',
+    frontDomain: ['https://roadnet.zto.com', 'https://roadnet.office.ztosys.com/'],
+    serve: 'https://zmap-openapi.gw.zt-express.com',
     authServe: 'https://iam-web.zto.com/oauth2',
     appId: 'zt-LFvAhpafJD9XOPkRp4zd'
   },
   // 预发
   PRE: {
     frontDomain: ['https://roadnet.zto.com', 'https://roadnet.office.ztosys.com/'],
-    serve: 'http://zmap-openapi.gw.zt-express.com',
+    serve: 'https://zmap-openapi.gw.zt-express.com',
     authServe: 'https://iam-web.zto.com/oauth2',
     appId: 'zt-LFvAhpafJD9XOPkRp4zd'
   },
