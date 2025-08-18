@@ -2,7 +2,7 @@
  * @Author: houyishuai
  * @Date: 2025-08-14 22:41:33
  * @LastEditors: houyishuai
- * @LastEditTime: 2025-08-15 17:41:28
+ * @LastEditTime: 2025-08-17 17:52:22
  * @Description: 
 -->
 <template>
@@ -57,8 +57,8 @@ export default class VehicleTestDetail extends Vue {
   height: 300px;
   margin-top: 10px;
   .vehicle-title {
-    color: #222;
-    font-size: 20px;
+    color: #303133;
+    font-size: 16px;
     font-weight: 600;
     margin-bottom: 10px;
     padding-left: 12px;
