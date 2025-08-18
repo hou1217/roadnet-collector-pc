@@ -1,0 +1,3 @@
+
+# AI tool resources - context files should NOT be ignored
+!.zcontext/common/

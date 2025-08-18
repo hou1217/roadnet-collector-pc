@@ -3,18 +3,25 @@ import { Env } from '@zto/zmi'
 export interface Property {
   readonly frontDomain: string[] // 前端域名，必须配置，详细配置规则参见 https://framework.dev.ztosys.com/zmi/#/zh-cn/env?id=frontdomain
   readonly serve: string // 后端服务域名
+  readonly authServe?: string // 一账通服务域名
+  readonly accessTokenServe?: string // 一账通服务域名
+  readonly appId?: string // 应用ID
 }
 
 const envObj: Record<Env, Property> = {
   // 生产
   PROD: {
-    frontDomain: [],
-    serve: ''
+    frontDomain: ['roadnet.zto.com'],
+    serve: 'http://zmap-openapi.gw.zt-express.com',
+    authServe: 'https://iam-web.zto.com/oauth2',
+    appId: 'zt-LFvAhpafJD9XOPkRp4zd'
   },
   // 预发
   PRE: {
     frontDomain: [],
-    serve: ''
+    serve: 'http://zmap-openapi.gw.zt-express.com',
+    authServe: 'https://iam-web.zto.com/oauth2',
+    appId: 'zt-LFvAhpafJD9XOPkRp4zd'
   },
   // 集成测试
   SIT: {
@@ -24,12 +31,16 @@ const envObj: Record<Env, Property> = {
   // 测试
   TEST: {
     frontDomain: [],
-    serve: ''
+    serve: 'http://zmap-openapi.gw-test.ztosys.com',
+    authServe: 'https://iam-web.test.ztosys.com/oauth2',
+    appId: 'ztBq_Lfy-8uznd2idlPE-gK'
   },
   // 开发
   DEV: {
-    frontDomain: [],
-    serve: ''
+    frontDomain: ['http://localhost:8080', 'http://localhost:8081'],
+    serve: 'http://zmap-openapi.gw-test.ztosys.com',
+    authServe: 'https://iam-web.test.ztosys.com/oauth2',
+    appId: 'ztBq_Lfy-8uznd2idlPE-gK'
   }
 }
 
