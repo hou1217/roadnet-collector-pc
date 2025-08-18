@@ -203,6 +203,8 @@ export default class RoadTestTask extends Vue {
 
   map: any = null
 
+  mapIsLoad: boolean = false
+
   scope: any
 
   pageSize: any = 10
@@ -284,7 +286,13 @@ export default class RoadTestTask extends Vue {
         initDoughnutChart(this.$refs.doughnutChart as HTMLDivElement, pieData, total)
 
         // 地图轨迹展示
-        initMapTrack(this.map, geom)
+        if (this.mapIsLoad) {
+          initMapTrack(this.map, geom)
+        } else {
+          this.map.on('load', () => {
+            initMapTrack(this.map, geom)
+          })
+        }
       })
     } catch (error) {
       console.log(error)
@@ -316,7 +324,6 @@ export default class RoadTestTask extends Vue {
       currentPage: this.currentPage,
       collectCode: id
     })
-    console.log(res, '===')
     this.tableData = res.list || []
   }
 
@@ -331,6 +338,9 @@ export default class RoadTestTask extends Vue {
       zoom: 3
     })
     this.map.addControl(new ZMap.FullscreenControl(), 'top-right')
+    this.map.on('load', () => {
+      this.mapIsLoad = true
+    })
   }
 }
 </script>

@@ -59,8 +59,8 @@ async function request(method: string, path: string, data: any, config = {}, typ
     const headers: HeadersInit = {
       'Content-Type': type === 'json' ? 'application/json' : 'application/json',
       'x-iam-token': localStorage.getItem('accessToken') || '',
-      ...config.headers,
-      'x-dubbo-tag': 'ztdtkfptv1776fat'
+      ...config.headers
+      // 'x-dubbo-tag': 'ztdtkfptv1776fat'
     }
     const body = method.toLowerCase() !== 'get' ? JSON.stringify(data) : undefined
 

@@ -34,6 +34,7 @@ const envObj: Record<Env, Property> = {
   DEV: {
     frontDomain: ['http://localhost:8080', 'http://localhost:8081'],
     serve: 'http://zmap-openapi.gw-test.ztosys.com',
+    // serve: 'http://zmap-openapi.gw.zt-express.com',
     authServe: 'https://iam-web.test.ztosys.com/oauth2'
   }
 }
