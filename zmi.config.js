@@ -8,6 +8,13 @@ module.exports = defineConfig({
     // 开启懒加载可提速开发构建，该特性为实验性特性，可能存在一些未知问题
     lazyCompilation: false
   },
+  // proxy: {
+  //   '/': {
+  //     target: 'http://zmap-openapi.gw.zt-express.com',
+  //     changeOrigin: true,
+  //     secure: false
+  //   }
+  // },
   zcat: {
     autoTrace: true
   }
