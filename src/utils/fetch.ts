@@ -17,7 +17,7 @@ function redirectLogin() {
   const authUrl = `${getEnv().authServe}`
   const redirectUrl = encodeURIComponent(`${origin}/road-test-task`)
   const loginUrl = `${authUrl}?app_id=${APP_ID}&redirect_url=${redirectUrl}`
-  window.open(loginUrl, '_blank')
+  location.href = loginUrl
 }
 
 // 检查并刷新token
