@@ -28,15 +28,13 @@ const envObj: Record<Env, Property> = {
   TEST: {
     frontDomain: [],
     serve: 'http://zmap-openapi.gw-test.ztosys.com',
-    authServe: 'https://iam-web.test.ztosys.com/oauth2',
-    accessTokenServe: 'https://iam.test.ztosys.com/api/oauth2/access_token'
+    authServe: 'https://iam-web.test.ztosys.com/oauth2'
   },
   // 开发
   DEV: {
     frontDomain: ['http://localhost:8080', 'http://localhost:8081'],
     serve: 'http://zmap-openapi.gw-test.ztosys.com',
-    authServe: 'https://iam-web.test.ztosys.com/oauth2',
-    accessTokenServe: 'https://iam.test.ztosys.com/api/oauth2/access_token'
+    authServe: 'https://iam-web.test.ztosys.com/oauth2'
   }
 }
 
