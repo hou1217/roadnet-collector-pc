@@ -5,9 +5,6 @@ const errorCallBack = (message: string) => {
   console.log(`${message || '接口传参错误'}`) // 正式使用时使用$message提示
 }
 
-export const APP_ID = 'ztBq_Lfy-8uznd2idlPE-gK'
-export const APP_SECRET = 'IEEDBYxBtph0ZKyOYzFrcQ4qwPYxiUiA'
-
 let isRedirecting = false
 // 跳转一账通登录页
 function redirectLogin() {
@@ -16,7 +13,7 @@ function redirectLogin() {
   const origin = window.location.origin
   const authUrl = `${getEnv().authServe}`
   const redirectUrl = encodeURIComponent(`${origin}/road-test-task`)
-  const loginUrl = `${authUrl}?app_id=${APP_ID}&redirect_url=${redirectUrl}`
+  const loginUrl = `${authUrl}?app_id=${getEnv().appId}&redirect_url=${redirectUrl}`
   location.href = loginUrl
 }
 
