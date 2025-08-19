@@ -2,7 +2,7 @@
  * @Author: houyishuai
  * @Date: 2025-08-14 22:41:33
  * @LastEditors: houyishuai
- * @LastEditTime: 2025-08-17 17:52:22
+ * @LastEditTime: 2025-08-19 17:06:00
  * @Description: 
 -->
 <template>
@@ -12,25 +12,16 @@
         浙A6Z320（车头）
       </div>
       <!-- 左侧信息区 -->
-      <z-col :span="8">
+      <z-col :span="12">
         <VehicleInfoCard title="浙A6Z320（车头）" duration="5分钟" processCount="2次" resultCount="2次" />
       </z-col>
       <!-- 右侧图表区 -->
-      <z-col :span="16">
+      <z-col :span="12">
         <!-- 图表内容 -->
         <div class="right-zone">
-          <!-- <z-row :gutter="16" style=" box-sizing: border-box;height: 214px;">
-          <z-col :span="12" style="height: 100%;"> -->
-          <div class="chart-section">
-            <SpeedBandChart />
-          </div>
-          <!-- </z-col>
-          <z-col :span="12" style="height: 100%;"> -->
           <div class="chart-section">
             <SpeedLineChart />
           </div>
-          <!-- </z-col>
-        </z-row> -->
         </div>
       </z-col>
     </z-row>
@@ -79,7 +70,7 @@ export default class VehicleTestDetail extends Vue {
     padding: 10px;
   }
   .chart-section {
-    width: 50%;
+    width: 98%;
   }
 }
 </style>

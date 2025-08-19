@@ -2,7 +2,7 @@
  * @Author: houyishuai
  * @Date: 2025-08-14 22:41:33
  * @LastEditors: houyishuai
- * @LastEditTime: 2025-08-17 17:48:57
+ * @LastEditTime: 2025-08-19 17:12:10
  * @Description: 
 -->
 <template>
@@ -24,12 +24,12 @@
           <!-- 车辆视频 -->
           <div class="video-section">
             <div class="video-title">实时车辆视频</div>
-            <img class="video-img" src="@/assets/carVideo.png" alt="实时车辆视频" />
+            <img class="video-img" src="@/assets/overtime.png" alt="实时车辆视频" />
           </div>
           <!-- </z-col> -->
           <!-- <z-col :span="12" style="height: 100%;"> -->
           <div class="chart-section">
-            <SpeedLineChart />
+            <DeviateLineChart />
           </div>
           <!-- </z-col> -->
           <!-- </z-row> -->
@@ -43,10 +43,10 @@
 import { Vue, Component } from 'vue-property-decorator'
 import VehicleInfoCard from './common/vehicleInfoCard.vue'
 import SpeedBandChart from './common/speedBandChart.vue'
-import SpeedLineChart from './common/speedLineChart.vue'
+import DeviateLineChart from './common/deviateLineChart.vue'
 
 @Component({
-  components: { VehicleInfoCard, SpeedBandChart, SpeedLineChart }
+  components: { VehicleInfoCard, SpeedBandChart, DeviateLineChart }
 })
 export default class VehicleTestDetail extends Vue {
   mounted() {}
