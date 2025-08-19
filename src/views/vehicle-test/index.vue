@@ -5,17 +5,41 @@
     <!-- Body -->
     <div class="task-detail-body">
       <z-tabs v-model="activeName" @tab-click="handleClick">
-        <z-tab-pane label="胎温测试" name="first">
+        <z-tab-pane label="胎温测试" name="1">
           <TireTest />
         </z-tab-pane>
-        <z-tab-pane label="打哈欠测试" name="second">
+        <z-tab-pane label="胎压测试" name="2">
+          <TireTest />
+        </z-tab-pane>
+        <z-tab-pane label="疲劳测试" name="3">
           <YawnTest />
         </z-tab-pane>
-        <z-tab-pane label="超速测试" name="third">
+        <z-tab-pane label="分神测试" name="4">
+          <YawnTest />
+        </z-tab-pane>
+        <z-tab-pane label="打哈欠测试" name="5">
+          <YawnTest />
+        </z-tab-pane>
+        <z-tab-pane label="抽烟测试" name="6">
+          <YawnTest />
+        </z-tab-pane>
+        <z-tab-pane label="超速测试" name="7">
           <OverSpeed />
         </z-tab-pane>
-        <z-tab-pane label="车道偏离测试" name="fourth">
+        <z-tab-pane label="车道偏离测试" name="8">
           <LaneDeparture />
+        </z-tab-pane>
+        <z-tab-pane label="长久闭眼测试" name="9">
+          <YawnTest />
+        </z-tab-pane>
+        <z-tab-pane label="频繁眨眼测试" name="10">
+          <YawnTest />
+        </z-tab-pane>
+        <z-tab-pane label="上下看测试" name="11">
+          <YawnTest />
+        </z-tab-pane>
+        <z-tab-pane label="左右看测试" name="12">
+          <YawnTest />
         </z-tab-pane>
       </z-tabs>
     </div>
@@ -24,6 +48,7 @@
   </div>
 </template>
 <script>
+import { getQueryParam } from '@/utils'
 import Config from './config'
 import TaskHeader from './components/taskHeader'
 import TireTest from './components/tireTest'
@@ -42,7 +67,7 @@ export default {
       tableData: [],
       selectionData: [],
       locationList: [],
-      activeName: 'first',
+      activeName: '1',
       currentRow: {},
       columns: Config.columns,
       formData: {
@@ -116,172 +141,17 @@ export default {
       ]
     }
   },
-  mounted() {
-    this.queryList(true)
+  created() {
+    this.initData()
   },
   methods: {
+    initData() {
+      const id = getQueryParam('id')
+      console.log(id)
+      this.detailRow.taskNo = id
+    },
     handleClick(tab, event) {
       console.log(tab, event)
-    },
-    handleCancel() {
-      console.log('二次取消')
-      this.drawer = false
-    },
-
-    showDetail(row) {
-      this.drawer = true
-      this.detailRow = row
-    },
-
-    changeCurrentRow(row) {
-      this.currentRow = row
-    },
-
-    async queryParkDataLink() {
-      const data = await queryParkDataLink({
-        centerNo: this.formData.scopeCodeData.centerNo || ''
-      })
-      this.locationList = data.map(item => {
-        const sub = item.sub.filter(i => i.areaType === 20)
-        return {
-          ...item,
-          sub
-        }
-      })
-    },
-    queryList(isReset) {
-      this.$refs.sTable.fetchData(isReset)
-    },
-    async tableAjax() {
-      const data = await new Promise(resolve => {
-        setTimeout(() => {
-          resolve([
-            {
-              taskNo: '3241202195270510',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270511',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270512',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270513',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270514',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270515',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270516',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270517',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270518',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270519',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            }
-          ])
-        }, 500)
-      })
-      return {
-        rows: data,
-        total: 10
-      }
-    },
-    exportAll() {
-      exportAllNodePosition().then(res => {
-        this.$message.success(res)
-      })
-    },
-    handleSelectionChange(val) {
-      this.selectionData = val
-      console.log(val)
     }
   }
 }
