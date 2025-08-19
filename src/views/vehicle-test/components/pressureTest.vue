@@ -118,15 +118,15 @@
 import * as echarts from 'echarts/dist/echarts.min.js'
 
 export default {
-  name: 'TireTest',
+  name: 'PressureTest',
   data() {
     return {
       activeTire1: '1轴左',
       activeTire2: '挂1轴左内',
       tireList1: ['1轴左', '1轴右', '2轴左外', '2轴左内', '2轴右内', '2轴右外'],
       tireList2: ['挂1轴左内', '挂1轴右内', '挂2轴左内', '挂2轴右内', '挂备胎'],
-      chart1: null,
-      chart2: null,
+      chart3: null,
+      chart4: null,
       // 胎温数据
       tireData1: {
         temperature: 70,
@@ -140,36 +140,64 @@ export default {
   },
   mounted() {
     this.$nextTick(() => {
-      this.initLineChart1()
-      this.initLineChart2()
+      setTimeout(() => {
+        this.initLineChart3()
+        this.initLineChart4()
+        // eslint-disable-next-line
+        window.addEventListener('resize', this.handleResize)
+      }, 100)
     })
   },
   beforeDestroy() {
+    // eslint-disable-next-line
+    window.removeEventListener('resize', this.handleResize)
     // 销毁图表实例，防止内存泄漏
-    if (this.chart1) {
-      this.chart1.dispose()
-      this.chart1 = null
+    if (this.chart3) {
+      this.chart3.dispose()
+      this.chart3 = null
     }
-    if (this.chart2) {
-      this.chart2.dispose()
-      this.chart2 = null
+    if (this.chart4) {
+      this.chart4.dispose()
+      this.chart4 = null
     }
   },
   methods: {
+    handleResize() {
+      if (this.chart3) {
+        setTimeout(() => {
+          this.chart3.resize()
+        }, 100)
+      }
+      if (this.chart4) {
+        setTimeout(() => {
+          this.chart4.resize()
+        }, 100)
+      }
+    },
     // 计算温度百分比位置
     getTemperaturePercentage(temperature) {
       return Math.min(Math.max((temperature / 100) * 100, 0), 100)
     },
-    initLineChart1() {
+    initLineChart3() {
       const chartDom = this.$refs.lineChart3
       if (!chartDom) return
+      // 确保容器有正确的尺寸
+      if (chartDom.clientWidth === 0 || chartDom.clientHeight === 0) {
+        console.warn('Chart container has zero size, delaying initialization')
+        // 如果容器还没有尺寸，延迟初始化
+        setTimeout(() => {
+          this.initLineChart3()
+        }, 100)
+        return
+      }
+
       // 销毁之前的实例
-      if (this.chart1) {
-        this.chart1.dispose()
+      if (this.chart3) {
+        this.chart3.dispose()
       }
       console.log(chartDom)
       // 初始化图表
-      this.chart1 = echarts.init(chartDom)
+      this.chart3 = echarts.init(chartDom)
       const option = {
         title: {
           text: '24小时胎温胎压变化曲线',
@@ -235,20 +263,28 @@ export default {
           }
         ]
       }
-      this.chart1.setOption(option)
+      this.chart3.setOption(option)
       // 监听窗口大小变化，自适应图表
-      window.addEventListener('resize', this.handleResize)
     },
-    initLineChart2() {
+    initLineChart4() {
       const chartDom = this.$refs.lineChart4
       if (!chartDom) return
+      // 确保容器有正确的尺寸
+      if (chartDom.clientWidth === 0 || chartDom.clientHeight === 0) {
+        console.warn('Chart container has zero size, delaying initialization')
+        // 如果容器还没有尺寸，延迟初始化
+        setTimeout(() => {
+          this.initLineChart4()
+        }, 100)
+        return
+      }
       // 销毁之前的实例
-      if (this.chart2) {
-        this.chart2.dispose()
+      if (this.chart4) {
+        this.chart4.dispose()
       }
       console.log(chartDom)
       // 初始化图表
-      this.chart2 = echarts.init(chartDom)
+      this.chart4 = echarts.init(chartDom)
       const option = {
         title: {
           text: '24小时胎温胎压变化曲线',
@@ -314,18 +350,11 @@ export default {
           }
         ]
       }
-      this.chart2.setOption(option)
+      this.chart4.setOption(option)
       // 监听窗口大小变化，自适应图表
-      window.addEventListener('resize', this.handleResize)
+      // window.addEventListener('resize', this.handleResize)
     },
-    handleResize() {
-      if (this.chart1) {
-        this.chart1.resize()
-      }
-      if (this.chart2) {
-        this.chart2.resize()
-      }
-    },
+
     setActiveTire1(tire) {
       this.activeTire1 = tire
     },
