@@ -9,7 +9,7 @@
           <TireTest />
         </z-tab-pane>
         <z-tab-pane label="胎压测试" name="2">
-          <TireTest />
+          <PressureTest />
         </z-tab-pane>
         <z-tab-pane label="疲劳测试" name="3">
           <YawnTest />
@@ -52,6 +52,7 @@ import { getQueryParam } from '@/utils'
 import Config from './config'
 import TaskHeader from './components/taskHeader'
 import TireTest from './components/tireTest'
+import PressureTest from './components/pressureTest'
 import YawnTest from './components/yawnTest'
 import TaskFooter from './components/taskFooter'
 import OverSpeed from './components/overSpeed'
@@ -59,7 +60,7 @@ import LaneDeparture from './components/laneDeparture'
 
 export default {
   name: 'VehicleTest',
-  components: { TaskHeader, TireTest, YawnTest, TaskFooter, OverSpeed, LaneDeparture },
+  components: { TaskHeader, TireTest, PressureTest, YawnTest, TaskFooter, OverSpeed, LaneDeparture },
   data() {
     return {
       detailRow: {},
