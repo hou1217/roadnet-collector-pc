@@ -29,9 +29,7 @@
             </div>
           </div>
         </div>
-        <div class="evaluation-comment">
-          这里是评价内容，这里是评价内容这里是评价内容，这里是评价内容这里是评价内容。
-        </div>
+        <div class="evaluation-comment"></div>
       </div>
     </div>
   </div>
@@ -42,11 +40,11 @@ import { Vue, Component } from 'vue-property-decorator'
 
 @Component
 export default class TaskFooter extends Vue {
-  coverScore = 4
+  coverScore = 5
 
-  efficiencyScore = 4
+  efficiencyScore = 5
 
-  validScore = 4
+  validScore = 5
 }
 </script>
 
