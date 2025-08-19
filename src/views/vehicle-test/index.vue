@@ -1,44 +1,9 @@
 <template>
-  <s-table-layout>
-    <template #form>
-      <z-form :model="formData" label-width="80px">
-        <s-form-items :form-data="formData" :configs="formConfig" :col="3" @search="queryList(true)"></s-form-items>
-      </z-form>
-    </template>
-    <template #op-btn>
-      <z-button type="primary" size="mini" @click="exportAll">导出</z-button>
-    </template>
-    <template #table>
-      <s-table
-        ref="sTable"
-        show-fixed
-        show-checkbox
-        :columns="columns"
-        :data.sync="tableData"
-        :adapter="tableAjax"
-        :page-size.sync="formData.pageSize"
-        :page-num.sync="formData.pageNum"
-        :page-sizes="[10, 20, 50, 100, 200]"
-        @selection-change="handleSelectionChange"
-      >
-        <template #default="{ row }">
-          <z-button type="text" @click="showDetail(row)">测试详情</z-button>
-        </template>
-      </s-table>
-    </template>
-    <z-drawer
-      class="detail-drawer"
-      title="我是标题"
-      :with-header="false"
-      size="70%"
-      :reconfirm="reconfirmOptions"
-      :visible.sync="drawer"
-      :direction="direction"
-      @reconfirmCancel="handleCancel"
-    >
-      <!-- Header -->
-      <TaskHeader :taskId="detailRow.taskNo" />
-      <!-- Body -->
+  <div class="task-detail-container">
+    <!-- Header -->
+    <TaskHeader :taskId="detailRow.taskNo" />
+    <!-- Body -->
+    <div class="task-detail-body">
       <z-tabs v-model="activeName" @tab-click="handleClick">
         <z-tab-pane label="胎温测试" name="first">
           <TireTest />
@@ -53,10 +18,10 @@
           <LaneDeparture />
         </z-tab-pane>
       </z-tabs>
-      <!-- Footer -->
-      <TaskFooter />
-    </z-drawer>
-  </s-table-layout>
+    </div>
+    <!-- Footer -->
+    <TaskFooter />
+  </div>
 </template>
 <script>
 import Config from './config'
@@ -322,7 +287,9 @@ export default {
 }
 </script>
 <style scoped lang="scss">
-.detail-drawer {
+.task-detail-container {
+  height: 100%;
+  overflow-y: auto;
   .label {
     color: #606266;
     font-size: 14px;
@@ -330,11 +297,14 @@ export default {
   .z-row {
     color: #303133;
   }
+  .task-detail-body {
+    padding: 20px;
+  }
 }
 </style>
 <!-- 公共样式 -->
 <style>
-.detail-drawer {
+.task-detail-container {
   .stat-title {
     color: #303133;
     font-size: 16px;
