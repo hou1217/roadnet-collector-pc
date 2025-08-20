@@ -22,9 +22,9 @@
           <!-- 温度计 -->
           <div class="temperature-gauge">
             <div class="gauge-background">
-              <div class="gauge-fill" :style="{ width: getTemperaturePercentage(tireData1.temperature) + '%' }"></div>
-              <div class="temperature-label" :style="{ left: getTemperaturePercentage(tireData1.temperature) + '%' }">
-                {{ tireData1.temperature }}
+              <div class="gauge-fill" :style="{ width: getTemperaturePercentage(tireState1.temperature) + '%' }"></div>
+              <div class="temperature-label" :style="{ left: getTemperaturePercentage(tireState1.temperature) + '%' }">
+                {{ tireState1.temperature }}
               </div>
             </div>
 
@@ -49,7 +49,7 @@
           <!-- 实测温度显示 -->
           <div class="measured-temperature">
             <span class="label">司机实测胎温:</span>
-            <span class="value">{{ tireData1.measuredTemp }}</span>
+            <span class="value">{{ tireState1.measuredTemp }}</span>
             <span class="unit">°C</span>
           </div>
           <div ref="lineChart1" class="line-chart"></div>
@@ -78,9 +78,9 @@
           <!-- 温度计 -->
           <div class="temperature-gauge">
             <div class="gauge-background">
-              <div class="gauge-fill" :style="{ width: getTemperaturePercentage(tireData2.temperature) + '%' }"></div>
-              <div class="temperature-label" :style="{ left: getTemperaturePercentage(tireData2.temperature) + '%' }">
-                {{ tireData2.temperature }}
+              <div class="gauge-fill" :style="{ width: getTemperaturePercentage(tireState2.temperature) + '%' }"></div>
+              <div class="temperature-label" :style="{ left: getTemperaturePercentage(tireState2.temperature) + '%' }">
+                {{ tireState2.temperature }}
               </div>
             </div>
 
@@ -105,7 +105,7 @@
           <!-- 实测温度显示 -->
           <div class="measured-temperature">
             <span class="label">司机实测胎温:</span>
-            <span class="value">{{ tireData2.measuredTemp }}</span>
+            <span class="value">{{ tireState2.measuredTemp }}</span>
             <span class="unit">°C</span>
           </div>
           <div ref="lineChart2" class="line-chart"></div>
@@ -128,6 +128,15 @@ export default {
       type: Object,
       default: () => ({ temperature: 65, measuredTemp: 68 })
     },
+    // 父组件可传入每个轮位对应的温度映射（可选）
+    tireTempMap1: {
+      type: Object,
+      default: null
+    },
+    tireTempMap2: {
+      type: Object,
+      default: null
+    },
     updateTime: {
       type: String,
       default: () => '2025-08-09 12:01'
@@ -148,16 +157,27 @@ export default {
       tireList1: ['1轴左', '1轴右', '2轴左外', '2轴左内', '2轴右内', '2轴右外'],
       tireList2: ['挂1轴左内', '挂1轴右内', '挂2轴左内', '挂2轴右内', '挂备胎'],
       chart1: null,
-      chart2: null
+      chart2: null,
+      // 本地胎温显示状态（与选择的轮胎联动），以父级传入的初始值为准
+      tireState1: { temperature: this.tireData1.temperature, measuredTemp: this.tireData1.measuredTemp },
+      tireState2: { temperature: this.tireData2.temperature, measuredTemp: this.tireData2.measuredTemp },
+      // 各轮胎对应的温度与实测温度映射（可被父组件传入覆盖）
+      tireMap1: this.tireTempMap1 || {
+        '1轴左': { temperature: 70, measuredTemp: 72 },
+        '1轴右': { temperature: 66, measuredTemp: 67 },
+        '2轴左外': { temperature: 62, measuredTemp: 63 },
+        '2轴左内': { temperature: 68, measuredTemp: 69 },
+        '2轴右内': { temperature: 71, measuredTemp: 73 },
+        '2轴右外': { temperature: 64, measuredTemp: 65 }
+      },
+      tireMap2: this.tireTempMap2 || {
+        挂1轴左内: { temperature: 65, measuredTemp: 66 },
+        挂1轴右内: { temperature: 63, measuredTemp: 64 },
+        挂2轴左内: { temperature: 67, measuredTemp: 68 },
+        挂2轴右内: { temperature: 69, measuredTemp: 70 },
+        挂备胎: { temperature: 60, measuredTemp: 61 }
+      }
       // 胎温数据
-      // tireData1: {
-      //   temperature: 70,
-      //   measuredTemp: 72
-      // },
-      // tireData2: {
-      //   temperature: 65,
-      //   measuredTemp: 68
-      // }
     }
   },
   mounted() {
@@ -350,9 +370,25 @@ export default {
     },
     setActiveTire1(tire) {
       this.activeTire1 = tire
+      // 更新车头对应的胎温与实测温度
+      const next = this.tireMap1[tire]
+      if (next) {
+        this.tireState1 = { ...this.tireState1, ...next }
+      }
+      // 同步通知父组件：选择变化与数据变化
+      this.$emit('selectTire', { position: 'head', tire, ...this.tireState1 })
+      this.$emit('update:tireData1', { ...this.tireState1 })
     },
     setActiveTire2(tire) {
       this.activeTire2 = tire
+      // 更新甩挂对应的胎温与实测温度
+      const next = this.tireMap2[tire]
+      if (next) {
+        this.tireState2 = { ...this.tireState2, ...next }
+      }
+      // 同步通知父组件：选择变化与数据变化
+      this.$emit('selectTire', { position: 'trailer', tire, ...this.tireState2 })
+      this.$emit('update:tireData2', { ...this.tireState2 })
     }
   }
 }
