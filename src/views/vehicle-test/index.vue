@@ -186,8 +186,8 @@ export default {
         },
         '72': {
           city: '潍坊-无锡',
-          tireData1: { temperature: 75, measuredTemp: 78 },
-          tireData2: { temperature: 70, measuredTemp: 73 },
+          tireData1: { temperature: 75, measuredTemp: 77 },
+          tireData2: { temperature: 70, measuredTemp: 76 },
           updateTime: '2025-08-09 12:01',
           tireTemperature1: [52, 44, 38, 40, 62],
           tireTemperature2: [58, 46, 36, 39, 64],
@@ -205,7 +205,7 @@ export default {
         '23': {
           city: '合肥-上饶',
           tireData1: { temperature: 70, measuredTemp: 73 },
-          tireData2: { temperature: 65, measuredTemp: 68 },
+          tireData2: { temperature: 65, measuredTemp: 69 },
           updateTime: '2025-08-09 12:01',
           tireTemperature1: [55, 42, 36, 39, 63],
           tireTemperature2: [50, 44, 38, 41, 66],
@@ -222,7 +222,7 @@ export default {
         },
         '62': {
           city: '潍坊-太原',
-          tireData1: { temperature: 75, measuredTemp: 78 },
+          tireData1: { temperature: 75, measuredTemp: 75 },
           tireData2: { temperature: 70, measuredTemp: 73 },
           updateTime: '2025-08-09 12:01',
           tireTemperature1: [58, 46, 36, 42, 64],
@@ -240,8 +240,8 @@ export default {
         },
         '04': {
           city: '潍坊-郑州港',
-          tireData1: { temperature: 75, measuredTemp: 78 },
-          tireData2: { temperature: 70, measuredTemp: 73 },
+          tireData1: { temperature: 75, measuredTemp: 74 },
+          tireData2: { temperature: 70, measuredTemp: 72 },
           updateTime: '2025-08-09 12:01',
           tireTemperature1: [50, 45, 38, 40, 60],
           tireTemperature2: [55, 42, 36, 39, 66],
