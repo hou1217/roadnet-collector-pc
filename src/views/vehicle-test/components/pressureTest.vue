@@ -137,6 +137,14 @@ export default {
           measuredPress: 680
         }
       }
+    },
+    tirePress1: {
+      type: Array,
+      default: () => [700, 680, 690, 710, 720] // 修改为600-800之间的值
+    },
+    tirePress2: {
+      type: Array,
+      default: () => [680, 670, 690, 700, 710] // 修改为600-800之间的值
     }
   },
   data() {
@@ -267,7 +275,7 @@ export default {
             type: 'line',
             yAxisIndex: 0,
             stack: '总量',
-            data: [800, 500, 470, 470, 1000],
+            data: this.tirePress1,
             smooth: true,
             itemStyle: {
               color: '#00f'
@@ -354,7 +362,7 @@ export default {
             type: 'line',
             yAxisIndex: 0,
             stack: '总量',
-            data: [800, 500, 470, 470, 1000],
+            data: this.tirePress2,
             smooth: true,
             itemStyle: {
               color: '#00f'

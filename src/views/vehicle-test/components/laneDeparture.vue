@@ -2,7 +2,7 @@
  * @Author: houyishuai
  * @Date: 2025-08-14 22:41:33
  * @LastEditors: houyishuai
- * @LastEditTime: 2025-08-20 11:14:53
+ * @LastEditTime: 2025-08-20 13:17:21
  * @Description: 
 -->
 <template>
@@ -18,7 +18,7 @@
           duration="5"
           :processCount="processCount"
           processName="车道偏离"
-          :resultCount="2"
+          :resultCount="resultCount"
         />
       </z-col>
       <!-- 右侧图表区 -->
@@ -31,7 +31,7 @@
             <img class="video-img" src="@/assets/overtime.png" alt="实时车辆视频" />
           </div>
           <div class="chart-section">
-            <DeviateLineChart />
+            <DeviateLineChart :deviates="deviates" />
           </div>
         </div>
       </z-col>
@@ -50,6 +50,10 @@ import DeviateLineChart from './common/deviateLineChart.vue'
 })
 export default class VehicleTestDetail extends Vue {
   @Prop({ default: 2 }) processCount!: number
+
+  @Prop({ default: 2 }) resultCount!: number
+
+  @Prop({ default: () => [] }) deviates!: Array<number>
 
   mounted() {}
 }
