@@ -36,15 +36,15 @@
 </template>
 
 <script lang="ts">
-import { Vue, Component } from 'vue-property-decorator'
+import { Vue, Component, Prop } from 'vue-property-decorator'
 
 @Component
 export default class TaskFooter extends Vue {
-  coverScore = 0
+  @Prop({ default: 0 }) coverScore!: number
 
-  efficiencyScore = 0
+  @Prop({ default: 0 }) efficiencyScore!: number
 
-  validScore = 0
+  @Prop({ default: 0 }) validScore!: number
 }
 </script>
 
