@@ -1,12 +1,12 @@
 <template>
   <div class="task-detail-container">
     <!-- Header -->
-    <TaskHeader :taskId="detailRow.taskNo" />
+    <TaskHeader :taskId="detailRow.taskNo" :city="detailRow.city" />
     <!-- Body -->
     <div class="task-detail-body">
       <z-tabs v-model="activeName" @tab-click="handleClick">
         <z-tab-pane label="胎温测试" name="1">
-          <TireTest />
+          <TireTest :tireData1="detailRow.tireData1" :tireData2="detailRow.tireData2" />
         </z-tab-pane>
         <z-tab-pane label="胎压测试" name="2">
           <PressureTest />
@@ -148,7 +148,63 @@ export default {
   methods: {
     initData() {
       const id = getQueryParam('id')
-      console.log(id)
+      console.debug(id)
+      // 取倒数第六个和倒数第五个数字
+      const num = id.substring(id.length - 6, id.length - 4)
+      console.debug(num)
+      const mapData = {
+        '64': {
+          city: '合肥-温州',
+          tireData1: { temperature: 70, measuredTemp: 70 },
+          tireData2: { temperature: 65, measuredTemp: 65 },
+          updateTime: '2025-08-09 12:01',
+          tireTemperature1: [50, 35, 30, 30, 60],
+          tireTemperature2: [50, 35, 30, 30, 60],
+          pressureData1: { press: 700, measuredPress: 700 },
+          pressureData2: { press: 650, measuredPress: 680 }
+        },
+        '72': {
+          city: '潍坊-无锡',
+          tireData1: { temperature: 75, measuredTemp: 78 },
+          tireData2: { temperature: 70, measuredTemp: 73 },
+          updateTime: '2025-08-09 12:01',
+          tireTemperature1: [50, 35, 30, 30, 60],
+          tireTemperature2: [50, 35, 30, 30, 60],
+          pressureData1: { press: 650, measuredPress: 680 },
+          pressureData2: { press: 700, measuredPress: 720 }
+        },
+        '23': {
+          city: '合肥-上饶',
+          tireData1: { temperature: 70, measuredTemp: 73 },
+          tireData2: { temperature: 65, measuredTemp: 68 },
+          updateTime: '2025-08-09 12:01',
+          tireTemperature1: [50, 35, 30, 30, 60],
+          tireTemperature2: [50, 35, 30, 30, 60],
+          pressureData1: { press: 700, measuredPress: 720 },
+          pressureData2: { press: 650, measuredPress: 680 }
+        },
+        '62': {
+          city: '潍坊-太原',
+          tireData1: { temperature: 75, measuredTemp: 78 },
+          tireData2: { temperature: 70, measuredTemp: 73 },
+          updateTime: '2025-08-09 12:01',
+          tireTemperature1: [50, 35, 30, 30, 60],
+          tireTemperature2: [50, 35, 30, 30, 60],
+          pressureData1: { press: 650, measuredPress: 680 },
+          pressureData2: { press: 700, measuredPress: 720 }
+        },
+        '04': {
+          city: '潍坊-郑州港',
+          tireData1: { temperature: 75, measuredTemp: 78 },
+          tireData2: { temperature: 70, measuredTemp: 73 },
+          updateTime: '2025-08-09 12:01',
+          tireTemperature1: [50, 35, 30, 30, 60],
+          tireTemperature2: [50, 35, 30, 30, 60],
+          pressureData1: { press: 700, measuredPress: 720 },
+          pressureData2: { press: 700, measuredPress: 720 }
+        }
+      }
+      this.detailRow = mapData[num]
       this.detailRow.taskNo = id
     },
     handleClick(tab, event) {

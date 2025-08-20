@@ -13,19 +13,19 @@
             <div class="rate-item">
               <span class="rate-label">功能覆盖度</span>
               <z-rate v-model="coverScore" disabled :max="5" allow-half />
-              <span class="rate-score">{{ coverScore }}分</span>
+              <span v-if="coverScore" class="rate-score">{{ coverScore }}分</span>
             </div>
             <div class="rate-item">
               <span class="rate-label">测试有效性</span>
               <z-rate v-model="validScore" disabled :max="5" allow-half />
-              <span class="rate-score">{{ validScore }}分</span>
+              <span v-if="validScore" class="rate-score">{{ validScore }}分</span>
             </div>
           </div>
           <div class="rate-row">
             <div class="rate-item">
               <span class="rate-label">测试效率</span>
               <z-rate v-model="efficiencyScore" disabled :max="5" allow-half />
-              <span class="rate-score">{{ efficiencyScore }}分</span>
+              <span v-if="efficiencyScore" class="rate-score">{{ efficiencyScore }}分</span>
             </div>
           </div>
         </div>
@@ -40,11 +40,11 @@ import { Vue, Component } from 'vue-property-decorator'
 
 @Component
 export default class TaskFooter extends Vue {
-  coverScore = 5
+  coverScore = 0
 
-  efficiencyScore = 5
+  efficiencyScore = 0
 
-  validScore = 5
+  validScore = 0
 }
 </script>
 
