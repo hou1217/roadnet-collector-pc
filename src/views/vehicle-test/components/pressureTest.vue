@@ -17,40 +17,40 @@
 
         <!-- 胎温监控UI -->
         <div class="tire-temperature-monitor">
-          <div class="temperature-title">车辆实时胎温 (℃) ({{ activeTire1 }})</div>
+          <div class="temperature-title">车辆实时胎压 (kPa) ({{ activeTire1 }})</div>
 
           <!-- 温度计 -->
           <div class="temperature-gauge">
             <div class="gauge-background">
-              <div class="gauge-fill" :style="{ width: getTemperaturePercentage(tireData1.temperature) + '%' }"></div>
-              <div class="temperature-label" :style="{ left: getTemperaturePercentage(tireData1.temperature) + '%' }">
-                {{ tireData1.temperature }}
+              <div class="gauge-fill" :style="{ width: getPressurePercentage(pressureData1.press) + '%' }"></div>
+              <div class="temperature-label" :style="{ left: getPressurePercentage(pressureData1.press) + '%' }">
+                {{ pressureData1.press }}
               </div>
             </div>
 
             <!-- 阈值线 -->
-            <div class="threshold-line mild" style="left: 80%">
+            <div class="threshold-line mild" style="left: 56.66%">
               <div class="threshold-label">轻微</div>
-              <div class="threshold-value">80</div>
+              <div class="threshold-value">850</div>
             </div>
-            <div class="threshold-line severe" style="left: 85%">
+            <div class="threshold-line severe" style="left: 83.33%">
               <div class="threshold-label">严重</div>
-              <div class="threshold-value">85</div>
+              <div class="threshold-value">1250</div>
             </div>
 
             <!-- 刻度 -->
             <div class="scale-labels">
               <span>0</span>
-              <span>50</span>
-              <span>100</span>
+              <span>750</span>
+              <span>1500</span>
             </div>
           </div>
 
           <!-- 实测温度显示 -->
           <div class="measured-temperature">
-            <span class="label">司机实测胎温:</span>
-            <span class="value">{{ tireData1.measuredTemp }}</span>
-            <span class="unit">°C</span>
+            <span class="label">司机实测胎压:</span>
+            <span class="value">{{ pressureData1.measuredPress }}</span>
+            <span class="unit">kPa</span>
           </div>
           <div ref="lineChart3" class="line-chart"></div>
         </div>
@@ -73,40 +73,40 @@
 
         <!-- 胎温监控UI -->
         <div class="tire-temperature-monitor">
-          <div class="temperature-title">车辆实时胎温 (℃) ({{ activeTire2 }})</div>
+          <div class="temperature-title">车辆实时胎压 (kPa) ({{ activeTire2 }})</div>
 
           <!-- 温度计 -->
           <div class="temperature-gauge">
             <div class="gauge-background">
-              <div class="gauge-fill" :style="{ width: getTemperaturePercentage(tireData2.temperature) + '%' }"></div>
-              <div class="temperature-label" :style="{ left: getTemperaturePercentage(tireData2.temperature) + '%' }">
-                {{ tireData2.temperature }}
+              <div class="gauge-fill" :style="{ width: getPressurePercentage(pressureData2.press) + '%' }"></div>
+              <div class="temperature-label" :style="{ left: getPressurePercentage(pressureData2.press) + '%' }">
+                {{ pressureData2.press }}
               </div>
             </div>
 
             <!-- 阈值线 -->
-            <div class="threshold-line mild" style="left: 80%">
+            <div class="threshold-line mild" style="left: 56.66%">
               <div class="threshold-label">轻微</div>
-              <div class="threshold-value">80</div>
+              <div class="threshold-value">850</div>
             </div>
-            <div class="threshold-line severe" style="left: 85%">
+            <div class="threshold-line severe" style="left: 83.33%">
               <div class="threshold-label">严重</div>
-              <div class="threshold-value">85</div>
+              <div class="threshold-value">1250</div>
             </div>
 
             <!-- 刻度 -->
             <div class="scale-labels">
               <span>0</span>
-              <span>50</span>
-              <span>100</span>
+              <span>750</span>
+              <span>1500</span>
             </div>
           </div>
 
           <!-- 实测温度显示 -->
           <div class="measured-temperature">
-            <span class="label">司机实测胎温:</span>
-            <span class="value">{{ tireData2.measuredTemp }}</span>
-            <span class="unit">°C</span>
+            <span class="label">司机实测胎压:</span>
+            <span class="value">{{ pressureData2.measuredPress }}</span>
+            <span class="unit">kPa</span>
           </div>
           <div ref="lineChart4" class="line-chart"></div>
         </div>
@@ -119,6 +119,26 @@ import * as echarts from 'echarts/dist/echarts.min.js'
 
 export default {
   name: 'PressureTest',
+  props: {
+    pressureData1: {
+      type: Object,
+      default: () => {
+        return {
+          press: 700,
+          measuredPress: 720
+        }
+      }
+    },
+    pressureData2: {
+      type: Object,
+      default: () => {
+        return {
+          press: 650,
+          measuredPress: 680
+        }
+      }
+    }
+  },
   data() {
     return {
       activeTire1: '1轴左',
@@ -126,16 +146,8 @@ export default {
       tireList1: ['1轴左', '1轴右', '2轴左外', '2轴左内', '2轴右内', '2轴右外'],
       tireList2: ['挂1轴左内', '挂1轴右内', '挂2轴左内', '挂2轴右内', '挂备胎'],
       chart3: null,
-      chart4: null,
-      // 胎温数据
-      tireData1: {
-        temperature: 70,
-        measuredTemp: 72
-      },
-      tireData2: {
-        temperature: 65,
-        measuredTemp: 68
-      }
+      chart4: null
+      // 胎压数据
     }
   },
   mounted() {
@@ -174,9 +186,9 @@ export default {
         }, 100)
       }
     },
-    // 计算温度百分比位置
-    getTemperaturePercentage(temperature) {
-      return Math.min(Math.max((temperature / 100) * 100, 0), 100)
+    // 计算胎压百分比位置
+    getPressurePercentage(press) {
+      return Math.min(Math.max((press / 1500) * 100, 0), 1500)
     },
     initLineChart3() {
       const chartDom = this.$refs.lineChart3
@@ -200,7 +212,7 @@ export default {
       this.chart3 = echarts.init(chartDom)
       const option = {
         title: {
-          text: '24小时胎温胎压变化曲线',
+          text: '24小时胎压变化曲线',
           subtext: '更新时间：2025-08-09 12:01:32',
           subtextStyle: {
             fontSize: 14,
@@ -221,14 +233,14 @@ export default {
           data: ['12:00', '18:00', '00:00', '06:00', '12:00']
         },
         yAxis: [
-          {
-            name: '胎温℃',
-            type: 'value',
-            position: 'left',
-            axisLabel: {
-              formatter: '{value}'
-            }
-          },
+          // {
+          //   name: '胎温℃',
+          //   type: 'value',
+          //   position: 'left',
+          //   axisLabel: {
+          //     formatter: '{value}'
+          //   }
+          // },
           {
             name: '胎压kPa',
             type: 'value',
@@ -239,21 +251,21 @@ export default {
           }
         ],
         series: [
-          {
-            name: '胎温',
-            type: 'line',
-            yAxisIndex: 0,
-            stack: '总量',
-            data: [50, 35, 30, 30, 60],
-            smooth: true,
-            itemStyle: {
-              color: '#f00'
-            }
-          },
+          // {
+          //   name: '胎温',
+          //   type: 'line',
+          //   yAxisIndex: 0,
+          //   stack: '总量',
+          //   data: [50, 35, 30, 30, 60],
+          //   smooth: true,
+          //   itemStyle: {
+          //     color: '#f00'
+          //   }
+          // },
           {
             name: '胎压',
             type: 'line',
-            yAxisIndex: 1,
+            yAxisIndex: 0,
             stack: '总量',
             data: [800, 500, 470, 470, 1000],
             smooth: true,
@@ -287,7 +299,7 @@ export default {
       this.chart4 = echarts.init(chartDom)
       const option = {
         title: {
-          text: '24小时胎温胎压变化曲线',
+          text: '24小时胎压变化曲线',
           subtext: '更新时间：2025-08-09 12:01:32',
           subtextStyle: {
             fontSize: 14,
@@ -308,14 +320,14 @@ export default {
           data: ['12:00', '18:00', '00:00', '06:00', '12:00']
         },
         yAxis: [
-          {
-            name: '胎温℃',
-            type: 'value',
-            position: 'left',
-            axisLabel: {
-              formatter: '{value}'
-            }
-          },
+          // {
+          //   name: '胎温℃',
+          //   type: 'value',
+          //   position: 'left',
+          //   axisLabel: {
+          //     formatter: '{value}'
+          //   }
+          // },
           {
             name: '胎压kPa',
             type: 'value',
@@ -326,21 +338,21 @@ export default {
           }
         ],
         series: [
-          {
-            name: '胎温',
-            type: 'line',
-            yAxisIndex: 0,
-            stack: '总量',
-            data: [50, 35, 30, 30, 60],
-            smooth: true,
-            itemStyle: {
-              color: '#f00'
-            }
-          },
+          // {
+          //   name: '胎温',
+          //   type: 'line',
+          //   yAxisIndex: 0,
+          //   stack: '总量',
+          //   data: [50, 35, 30, 30, 60],
+          //   smooth: true,
+          //   itemStyle: {
+          //     color: '#f00'
+          //   }
+          // },
           {
             name: '胎压',
             type: 'line',
-            yAxisIndex: 1,
+            yAxisIndex: 0,
             stack: '总量',
             data: [800, 500, 470, 470, 1000],
             smooth: true,

@@ -119,6 +119,28 @@ import * as echarts from 'echarts/dist/echarts.min.js'
 
 export default {
   name: 'TireTest',
+  props: {
+    tireData1: {
+      type: Object,
+      default: () => ({ temperature: 70, measuredTemp: 72 })
+    },
+    tireData2: {
+      type: Object,
+      default: () => ({ temperature: 65, measuredTemp: 68 })
+    },
+    updateTime: {
+      type: String,
+      default: () => '2025-08-09 12:01'
+    },
+    tireTemperature1: {
+      type: Array,
+      default: () => [50, 35, 30, 30, 60]
+    },
+    tireTemperature2: {
+      type: Array,
+      default: () => [50, 35, 30, 30, 60]
+    }
+  },
   data() {
     return {
       activeTire1: '1轴左',
@@ -126,16 +148,16 @@ export default {
       tireList1: ['1轴左', '1轴右', '2轴左外', '2轴左内', '2轴右内', '2轴右外'],
       tireList2: ['挂1轴左内', '挂1轴右内', '挂2轴左内', '挂2轴右内', '挂备胎'],
       chart1: null,
-      chart2: null,
+      chart2: null
       // 胎温数据
-      tireData1: {
-        temperature: 70,
-        measuredTemp: 72
-      },
-      tireData2: {
-        temperature: 65,
-        measuredTemp: 68
-      }
+      // tireData1: {
+      //   temperature: 70,
+      //   measuredTemp: 72
+      // },
+      // tireData2: {
+      //   temperature: 65,
+      //   measuredTemp: 68
+      // }
     }
   },
   mounted() {
@@ -172,8 +194,8 @@ export default {
       this.chart1 = echarts.init(chartDom)
       const option = {
         title: {
-          text: '24小时胎温胎压变化曲线',
-          subtext: '更新时间：2025-08-09 12:01:32',
+          text: '24小时胎温变化曲线',
+          subtext: `更新时间：${this.updateTime}`,
           subtextStyle: {
             fontSize: 14,
             color: '#666'
@@ -200,15 +222,15 @@ export default {
             axisLabel: {
               formatter: '{value}'
             }
-          },
-          {
-            name: '胎压kPa',
-            type: 'value',
-            position: 'right',
-            axisLabel: {
-              formatter: '{value}'
-            }
           }
+          // {
+          //   name: '胎压kPa',
+          //   type: 'value',
+          //   position: 'right',
+          //   axisLabel: {
+          //     formatter: '{value}'
+          //   }
+          // }
         ],
         series: [
           {
@@ -216,23 +238,23 @@ export default {
             type: 'line',
             yAxisIndex: 0,
             stack: '总量',
-            data: [50, 35, 30, 30, 60],
+            data: this.tireTemperature1,
             smooth: true,
             itemStyle: {
               color: '#f00'
             }
-          },
-          {
-            name: '胎压',
-            type: 'line',
-            yAxisIndex: 1,
-            stack: '总量',
-            data: [800, 500, 470, 470, 1000],
-            smooth: true,
-            itemStyle: {
-              color: '#00f'
-            }
           }
+          // {
+          //   name: '胎压',
+          //   type: 'line',
+          //   yAxisIndex: 1,
+          //   stack: '总量',
+          //   data: [800, 500, 470, 470, 1000],
+          //   smooth: true,
+          //   itemStyle: {
+          //     color: '#00f'
+          //   }
+          // }
         ]
       }
       this.chart1.setOption(option)
@@ -251,7 +273,7 @@ export default {
       this.chart2 = echarts.init(chartDom)
       const option = {
         title: {
-          text: '24小时胎温胎压变化曲线',
+          text: '24小时胎温变化曲线',
           subtext: '更新时间：2025-08-09 12:01:32',
           subtextStyle: {
             fontSize: 14,
@@ -279,15 +301,15 @@ export default {
             axisLabel: {
               formatter: '{value}'
             }
-          },
-          {
-            name: '胎压kPa',
-            type: 'value',
-            position: 'right',
-            axisLabel: {
-              formatter: '{value}'
-            }
           }
+          // {
+          //   name: '胎压kPa',
+          //   type: 'value',
+          //   position: 'right',
+          //   axisLabel: {
+          //     formatter: '{value}'
+          //   }
+          // }
         ],
         series: [
           {
@@ -295,23 +317,23 @@ export default {
             type: 'line',
             yAxisIndex: 0,
             stack: '总量',
-            data: [50, 35, 30, 30, 60],
+            data: this.tireTemperature2,
             smooth: true,
             itemStyle: {
               color: '#f00'
             }
-          },
-          {
-            name: '胎压',
-            type: 'line',
-            yAxisIndex: 1,
-            stack: '总量',
-            data: [800, 500, 470, 470, 1000],
-            smooth: true,
-            itemStyle: {
-              color: '#00f'
-            }
           }
+          // {
+          //   name: '胎压',
+          //   type: 'line',
+          //   yAxisIndex: 1,
+          //   stack: '总量',
+          //   data: [800, 500, 470, 470, 1000],
+          //   smooth: true,
+          //   itemStyle: {
+          //     color: '#00f'
+          //   }
+          // }
         ]
       }
       this.chart2.setOption(option)
