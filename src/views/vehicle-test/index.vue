@@ -53,7 +53,11 @@
       </z-tabs>
     </div>
     <!-- Footer -->
-    <TaskFooter />
+    <TaskFooter
+      :coverScore="detailRow.coverScore"
+      :efficiencyScore="detailRow.efficiencyScore"
+      :validScore="detailRow.validScore"
+    />
   </div>
 </template>
 <script>
@@ -175,7 +179,10 @@ export default {
           tirePress2: [820, 870, 890, 910, 930],
           deviates: [45, 48, 52, 50, 55, 53, 58, 56, 54, 57], // 修改为平稳变化的值
           processCount: 2,
-          resultCount: 2
+          resultCount: 2,
+          coverScore: 5,
+          validScore: 5,
+          efficiencyScore: 5
         },
         '72': {
           city: '潍坊-无锡',
@@ -190,7 +197,10 @@ export default {
           tirePress2: [830, 850, 870, 890, 910],
           deviates: [50, 52, 48, 54, 51, 56, 53, 58, 55, 57], // 修改为平稳变化的值
           processCount: 2,
-          resultCount: 2
+          resultCount: 2,
+          coverScore: 5,
+          validScore: 5,
+          efficiencyScore: 5
         },
         '23': {
           city: '合肥-上饶',
@@ -205,7 +215,10 @@ export default {
           tirePress2: [840, 860, 880, 900, 920],
           deviates: [55, 53, 57, 54, 59, 56, 60, 58, 55, 57], // 修改为平稳变化的值
           processCount: 2,
-          resultCount: 2
+          resultCount: 2,
+          coverScore: 5,
+          validScore: 5,
+          efficiencyScore: 5
         },
         '62': {
           city: '潍坊-太原',
@@ -220,7 +233,10 @@ export default {
           tirePress2: [820, 840, 860, 880, 900],
           deviates: [40, 42, 38, 44, 41, 46, 43, 48, 45, 47], // 修改为平稳变化的值
           processCount: 2,
-          resultCount: 2
+          resultCount: 2,
+          coverScore: 5,
+          validScore: 5,
+          efficiencyScore: 5
         },
         '04': {
           city: '潍坊-郑州港',
@@ -235,7 +251,10 @@ export default {
           tirePress2: [830, 850, 870, 890, 910],
           deviates: [60, 58, 62, 59, 64, 61, 66, 63, 65, 62], // 修改为平稳变化的值
           processCount: 2,
-          resultCount: 2
+          resultCount: 2,
+          coverScore: 5,
+          validScore: 5,
+          efficiencyScore: 5
         }
       }
       this.detailRow = mapData[num]
