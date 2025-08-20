@@ -6,7 +6,18 @@
     <div class="task-detail-body">
       <z-tabs v-model="activeName" @tab-click="handleClick">
         <z-tab-pane label="胎温测试" name="1">
-          <TireTest :tireData1="detailRow.tireData1" :tireData2="detailRow.tireData2" />
+          <TireTest
+            :tireData1="detailRow.tireData1"
+            :tireData2="detailRow.tireData2"
+            :tireTempMap1="detailRow.tireMap1"
+            :tireTempMap2="detailRow.tireMap2"
+            :updateTime="detailRow.updateTime"
+            :tireTemperature1="detailRow.tireTemperature1"
+            :tireTemperature2="detailRow.tireTemperature2"
+            @selectTire="selectTire"
+            @update:tireData1="val => (detailRow.tireData1 = val)"
+            @update:tireData2="val => (detailRow.tireData2 = val)"
+          />
         </z-tab-pane>
         <z-tab-pane label="胎压测试" name="2">
           <PressureTest
@@ -107,6 +118,20 @@ export default {
       direction: 'rtl',
       reconfirmOptions: {
         title: '是否确认关闭弹窗？'
+      },
+      // 胎温数据
+      tireData: {
+        '1轴左': { temperature: 70, measuredTemp: 72 },
+        '1轴右': { temperature: 70, measuredTemp: 72 },
+        '2轴左外': { temperature: 70, measuredTemp: 72 },
+        '2轴左内': { temperature: 70, measuredTemp: 72 },
+        '2轴右内': { temperature: 70, measuredTemp: 72 },
+        '2轴右外': { temperature: 70, measuredTemp: 72 },
+        挂1轴左内: { temperature: 70, measuredTemp: 72 },
+        挂1轴右内: { temperature: 70, measuredTemp: 72 },
+        挂2轴左内: { temperature: 70, measuredTemp: 72 },
+        挂2轴右内: { temperature: 70, measuredTemp: 72 },
+        挂备胎: { temperature: 70, measuredTemp: 72 }
       }
     }
   },
@@ -258,10 +283,48 @@ export default {
         }
       }
       this.detailRow = mapData[num]
+      // 根据 id 构造不同的轮胎温度映射，传给子组件
+      const commonMap1 = {
+        '1轴左': { temperature: 70, measuredTemp: 72 },
+        '1轴右': { temperature: 69, measuredTemp: 70 },
+        '2轴左外': { temperature: 66, measuredTemp: 67 },
+        '2轴左内': { temperature: 68, measuredTemp: 69 },
+        '2轴右内': { temperature: 71, measuredTemp: 72 },
+        '2轴右外': { temperature: 65, measuredTemp: 66 }
+      }
+      const commonMap2 = {
+        挂1轴左内: { temperature: 65, measuredTemp: 66 },
+        挂1轴右内: { temperature: 64, measuredTemp: 65 },
+        挂2轴左内: { temperature: 67, measuredTemp: 68 },
+        挂2轴右内: { temperature: 69, measuredTemp: 70 },
+        挂备胎: { temperature: 60, measuredTemp: 61 }
+      }
+      // 依据 num 做出一些差异
+      if (num === '72') {
+        this.detailRow.tireMap1 = { ...commonMap1, '1轴左': { temperature: 75, measuredTemp: 77 } }
+        this.detailRow.tireMap2 = { ...commonMap2, 挂1轴左内: { temperature: 70, measuredTemp: 72 } }
+      } else if (num === '64') {
+        this.detailRow.tireMap1 = { ...commonMap1, '2轴右内': { temperature: 73, measuredTemp: 74 } }
+        this.detailRow.tireMap2 = { ...commonMap2, 挂2轴右内: { temperature: 71, measuredTemp: 73 } }
+      } else {
+        this.detailRow.tireMap1 = commonMap1
+        this.detailRow.tireMap2 = commonMap2
+      }
       this.detailRow.taskNo = id
     },
     handleClick(tab, event) {
       console.log(tab, event)
+    },
+    selectTire(payload) {
+      // payload: { position: 'head'|'trailer', tire: string, temperature, measuredTemp }
+      console.debug('选中的轮胎数据：', payload)
+      if (!payload) return
+      const { position, temperature, measuredTemp } = payload
+      if (position === 'head') {
+        this.detailRow.tireData1 = { temperature, measuredTemp }
+      } else if (position === 'trailer') {
+        this.detailRow.tireData2 = { temperature, measuredTemp }
+      }
     }
   }
 }
@@ -283,7 +346,7 @@ export default {
 }
 </style>
 <!-- 公共样式 -->
-<style>
+<style lang="scss">
 .task-detail-container {
   .stat-title {
     color: #303133;
