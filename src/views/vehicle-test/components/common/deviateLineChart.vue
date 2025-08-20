@@ -11,7 +11,10 @@ import * as echarts from 'echarts'
 
 @Component
 export default class SpeedLineChart extends Vue {
-  @Prop({ default: '2次' }) processCount!: string
+  @Prop({ default: ['00:30', '01:00', '01:30', '02:00', '02:30', '03:00', '03:30', '04:00', '04:30', '05:00'] })
+  times!: string[]
+
+  @Prop({ default: [28, 39, 54, 69, 82, 98, 102, 91, 83, 72] }) deviates!: number[]
 
   private chartInstance: echarts.ECharts | null = null
 
@@ -60,10 +63,6 @@ export default class SpeedLineChart extends Vue {
     }
     this.chartInstance = echarts.init(chartDom)
 
-    // 示例数据（每30秒一个点）
-    const times = ['00:30', '01:00', '01:30', '02:00', '02:30', '03:00', '03:30', '04:00', '04:30', '05:00']
-    const speeds = [28, 39, 54, 69, 82, 98, 102, 91, 83, 72]
-
     this.chartInstance.setOption({
       legend: {
         data: ['横向偏移量'],
@@ -73,7 +72,7 @@ export default class SpeedLineChart extends Vue {
       grid: { left: 40, right: 20, top: 20, bottom: 40, containLabel: true },
       xAxis: {
         type: 'category',
-        data: times,
+        data: this.times,
         boundaryGap: false,
         axisLabel: { color: '#999', fontSize: 12 },
         axisLine: { lineStyle: { color: '#e0e0e0' } }
@@ -81,7 +80,7 @@ export default class SpeedLineChart extends Vue {
       yAxis: {
         type: 'value',
         min: 0,
-        max: 120,
+        max: 105,
         axisLabel: { color: '#999', fontSize: 12, formatter: '{value}' },
         splitLine: { lineStyle: { type: 'dashed', color: '#e0e0e0' } },
         axisLine: { lineStyle: { color: '#e0e0e0' } }
@@ -90,41 +89,41 @@ export default class SpeedLineChart extends Vue {
         {
           name: '横向偏移量',
           type: 'line',
-          data: speeds,
+          data: this.deviates,
           symbol: 'circle',
           symbolSize: 6,
           lineStyle: { color: '#3b7cff', width: 2 },
           itemStyle: { color: '#3b7cff', borderWidth: 1, borderColor: '#fff' },
           label: { show: false },
           smooth: true,
-          areaStyle: { color: 'rgba(59, 124, 255, 0.15)' },
-          markPoint: {
-            symbol: 'circle',
-            symbolSize: 10,
-            data: [
-              {
-                coord: ['03:00', 98],
-                value: 98,
-                itemStyle: { color: '#e53935' },
-                label: { show: true, color: '#e53935', fontSize: 12, fontWeight: 700, formatter: '{c}' }
-              },
-              {
-                coord: ['03:30', 102],
-                value: 102,
-                itemStyle: { color: '#e53935' },
-                label: { show: true, color: '#e53935', fontSize: 12, fontWeight: 700, formatter: '{c}' }
-              }
-            ]
-          },
-          markLine: {
-            symbol: 'none',
-            label: { show: true, position: 'end', color: '#e53935', formatter: (p: any) => p?.name || '' },
-            lineStyle: { color: '#e53935', width: 2 },
-            data: [
-              { xAxis: '03:00', name: '98' },
-              { xAxis: '03:30', name: '102' }
-            ]
-          }
+          areaStyle: { color: 'rgba(59, 124, 255, 0.15)' }
+          // markPoint: {
+          //   symbol: 'circle',
+          //   symbolSize: 10,
+          //   data: [
+          //     {
+          //       coord: ['03:00', 98],
+          //       value: 98,
+          //       itemStyle: { color: '#e53935' },
+          //       label: { show: true, color: '#e53935', fontSize: 12, fontWeight: 700, formatter: '{c}' }
+          //     },
+          //     {
+          //       coord: ['03:30', 102],
+          //       value: 102,
+          //       itemStyle: { color: '#e53935' },
+          //       label: { show: true, color: '#e53935', fontSize: 12, fontWeight: 700, formatter: '{c}' }
+          //     }
+          //   ]
+          // },
+          // markLine: {
+          //   symbol: 'none',
+          //   label: { show: true, position: 'end', color: '#e53935', formatter: (p: any) => p?.name || '' },
+          //   lineStyle: { color: '#e53935', width: 2 },
+          //   data: [
+          //     { xAxis: '03:00', name: '98' },
+          //     { xAxis: '03:30', name: '102' }
+          //   ]
+          // }
         }
       ],
       tooltip: {
@@ -133,7 +132,7 @@ export default class SpeedLineChart extends Vue {
         textStyle: { color: '#fff' },
         formatter: (params: any) => {
           const param = params[0]
-          return `${param.name}<br/>${param.marker} ${param.seriesName}: ${param.value}km/h`
+          return `${param.name}<br/>${param.marker} ${param.seriesName}: ${param.value}cm`
         }
       }
     })

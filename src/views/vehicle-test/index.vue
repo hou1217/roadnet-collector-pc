@@ -9,7 +9,12 @@
           <TireTest :tireData1="detailRow.tireData1" :tireData2="detailRow.tireData2" />
         </z-tab-pane>
         <z-tab-pane label="胎压测试" name="2">
-          <PressureTest />
+          <PressureTest
+            :pressureData1="detailRow.pressureData1"
+            :pressureData2="detailRow.pressureData2"
+            :tirePress1="detailRow.tirePress1"
+            :tirePress2="detailRow.tirePress2"
+          />
         </z-tab-pane>
         <z-tab-pane label="疲劳测试" name="3">
           <YawnTest />
@@ -27,7 +32,11 @@
           <OverSpeed />
         </z-tab-pane>
         <z-tab-pane label="车道偏离测试" name="8">
-          <LaneDeparture :processCount="detailRow.processCount" />
+          <LaneDeparture
+            :deviates="detailRow.deviates"
+            :processCount="detailRow.processCount"
+            :resultCount="detailRow.resultCount"
+          />
         </z-tab-pane>
         <z-tab-pane label="长久闭眼测试" name="9">
           <YawnTest />
@@ -158,10 +167,13 @@ export default {
           tireData1: { temperature: 70, measuredTemp: 70 },
           tireData2: { temperature: 65, measuredTemp: 65 },
           updateTime: '2025-08-09 12:01',
-          tireTemperature1: [50, 35, 30, 30, 60],
-          tireTemperature2: [50, 35, 30, 30, 60],
-          pressureData1: { press: 700, measuredPress: 700 },
-          pressureData2: { press: 650, measuredPress: 680 },
+          tireTemperature1: [50, 45, 40, 38, 60],
+          tireTemperature2: [55, 42, 36, 41, 66],
+          pressureData1: { press: 820, measuredPress: 850 },
+          pressureData2: { press: 800, measuredPress: 830 },
+          tirePress1: [850, 920, 880, 900, 950],
+          tirePress2: [820, 870, 890, 910, 930],
+          deviates: [45, 48, 52, 50, 55, 53, 58, 56, 54, 57], // 修改为平稳变化的值
           processCount: 2,
           resultCount: 2
         },
@@ -170,10 +182,13 @@ export default {
           tireData1: { temperature: 75, measuredTemp: 78 },
           tireData2: { temperature: 70, measuredTemp: 73 },
           updateTime: '2025-08-09 12:01',
-          tireTemperature1: [50, 35, 30, 30, 60],
-          tireTemperature2: [50, 35, 30, 30, 60],
-          pressureData1: { press: 650, measuredPress: 680 },
-          pressureData2: { press: 700, measuredPress: 720 },
+          tireTemperature1: [52, 44, 38, 40, 62],
+          tireTemperature2: [58, 46, 36, 39, 64],
+          pressureData1: { press: 830, measuredPress: 860 },
+          pressureData2: { press: 850, measuredPress: 880 },
+          tirePress1: [880, 900, 920, 940, 960],
+          tirePress2: [830, 850, 870, 890, 910],
+          deviates: [50, 52, 48, 54, 51, 56, 53, 58, 55, 57], // 修改为平稳变化的值
           processCount: 2,
           resultCount: 2
         },
@@ -182,10 +197,13 @@ export default {
           tireData1: { temperature: 70, measuredTemp: 73 },
           tireData2: { temperature: 65, measuredTemp: 68 },
           updateTime: '2025-08-09 12:01',
-          tireTemperature1: [50, 35, 30, 30, 60],
-          tireTemperature2: [50, 35, 30, 30, 60],
-          pressureData1: { press: 700, measuredPress: 720 },
-          pressureData2: { press: 650, measuredPress: 680 },
+          tireTemperature1: [55, 42, 36, 39, 63],
+          tireTemperature2: [50, 44, 38, 41, 66],
+          pressureData1: { press: 840, measuredPress: 870 },
+          pressureData2: { press: 820, measuredPress: 850 },
+          tirePress1: [860, 880, 900, 920, 940],
+          tirePress2: [840, 860, 880, 900, 920],
+          deviates: [55, 53, 57, 54, 59, 56, 60, 58, 55, 57], // 修改为平稳变化的值
           processCount: 2,
           resultCount: 2
         },
@@ -194,10 +212,13 @@ export default {
           tireData1: { temperature: 75, measuredTemp: 78 },
           tireData2: { temperature: 70, measuredTemp: 73 },
           updateTime: '2025-08-09 12:01',
-          tireTemperature1: [50, 35, 30, 30, 60],
-          tireTemperature2: [50, 35, 30, 30, 60],
-          pressureData1: { press: 650, measuredPress: 680 },
-          pressureData2: { press: 700, measuredPress: 720 },
+          tireTemperature1: [58, 46, 36, 42, 64],
+          tireTemperature2: [52, 40, 38, 44, 62],
+          pressureData1: { press: 810, measuredPress: 840 },
+          pressureData2: { press: 860, measuredPress: 890 },
+          tirePress1: [870, 890, 910, 930, 950],
+          tirePress2: [820, 840, 860, 880, 900],
+          deviates: [40, 42, 38, 44, 41, 46, 43, 48, 45, 47], // 修改为平稳变化的值
           processCount: 2,
           resultCount: 2
         },
@@ -206,10 +227,13 @@ export default {
           tireData1: { temperature: 75, measuredTemp: 78 },
           tireData2: { temperature: 70, measuredTemp: 73 },
           updateTime: '2025-08-09 12:01',
-          tireTemperature1: [50, 35, 30, 30, 60],
-          tireTemperature2: [50, 35, 30, 30, 60],
-          pressureData1: { press: 700, measuredPress: 720 },
-          pressureData2: { press: 700, measuredPress: 720 },
+          tireTemperature1: [50, 45, 38, 40, 60],
+          tireTemperature2: [55, 42, 36, 39, 66],
+          pressureData1: { press: 870, measuredPress: 890 },
+          pressureData2: { press: 850, measuredPress: 880 },
+          tirePress1: [850, 870, 890, 910, 930],
+          tirePress2: [830, 850, 870, 890, 910],
+          deviates: [60, 58, 62, 59, 64, 61, 66, 63, 65, 62], // 修改为平稳变化的值
           processCount: 2,
           resultCount: 2
         }
