@@ -2,7 +2,7 @@
  * @Author: houyishuai
  * @Date: 2025-08-14 22:41:33
  * @LastEditors: houyishuai
- * @LastEditTime: 2025-08-19 17:12:10
+ * @LastEditTime: 2025-08-20 11:14:53
  * @Description: 
 -->
 <template>
@@ -13,26 +13,26 @@
       </div>
       <!-- 左侧信息区 -->
       <z-col :span="8">
-        <VehicleInfoCard title="浙A6Z320（车头）" duration="5分钟" processCount="2次" resultCount="2次" />
+        <VehicleInfoCard
+          title="浙A6Z320（车头）"
+          duration="5"
+          :processCount="processCount"
+          processName="车道偏离"
+          :resultCount="2"
+        />
       </z-col>
       <!-- 右侧图表区 -->
       <z-col :span="16">
         <!-- 图表内容 -->
         <div class="right-zone">
-          <!-- <z-row :gutter="12" style=" box-sizing: border-box;height: 214px;"> -->
-          <!-- <z-col :span="10" style="height: 100%;"> -->
           <!-- 车辆视频 -->
           <div class="video-section">
             <div class="video-title">实时车辆视频</div>
             <img class="video-img" src="@/assets/overtime.png" alt="实时车辆视频" />
           </div>
-          <!-- </z-col> -->
-          <!-- <z-col :span="12" style="height: 100%;"> -->
           <div class="chart-section">
             <DeviateLineChart />
           </div>
-          <!-- </z-col> -->
-          <!-- </z-row> -->
         </div>
       </z-col>
     </z-row>
@@ -40,7 +40,7 @@
 </template>
 
 <script lang="ts">
-import { Vue, Component } from 'vue-property-decorator'
+import { Vue, Component, Prop } from 'vue-property-decorator'
 import VehicleInfoCard from './common/vehicleInfoCard.vue'
 import SpeedBandChart from './common/speedBandChart.vue'
 import DeviateLineChart from './common/deviateLineChart.vue'
@@ -49,6 +49,8 @@ import DeviateLineChart from './common/deviateLineChart.vue'
   components: { VehicleInfoCard, SpeedBandChart, DeviateLineChart }
 })
 export default class VehicleTestDetail extends Vue {
+  @Prop({ default: 2 }) processCount!: number
+
   mounted() {}
 }
 </script>

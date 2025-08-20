@@ -27,7 +27,7 @@
           <OverSpeed />
         </z-tab-pane>
         <z-tab-pane label="车道偏离测试" name="8">
-          <LaneDeparture />
+          <LaneDeparture :processCount="detailRow.processCount" />
         </z-tab-pane>
         <z-tab-pane label="长久闭眼测试" name="9">
           <YawnTest />
@@ -161,7 +161,9 @@ export default {
           tireTemperature1: [50, 35, 30, 30, 60],
           tireTemperature2: [50, 35, 30, 30, 60],
           pressureData1: { press: 700, measuredPress: 700 },
-          pressureData2: { press: 650, measuredPress: 680 }
+          pressureData2: { press: 650, measuredPress: 680 },
+          processCount: 2,
+          resultCount: 2
         },
         '72': {
           city: '潍坊-无锡',
@@ -171,7 +173,9 @@ export default {
           tireTemperature1: [50, 35, 30, 30, 60],
           tireTemperature2: [50, 35, 30, 30, 60],
           pressureData1: { press: 650, measuredPress: 680 },
-          pressureData2: { press: 700, measuredPress: 720 }
+          pressureData2: { press: 700, measuredPress: 720 },
+          processCount: 2,
+          resultCount: 2
         },
         '23': {
           city: '合肥-上饶',
@@ -181,7 +185,9 @@ export default {
           tireTemperature1: [50, 35, 30, 30, 60],
           tireTemperature2: [50, 35, 30, 30, 60],
           pressureData1: { press: 700, measuredPress: 720 },
-          pressureData2: { press: 650, measuredPress: 680 }
+          pressureData2: { press: 650, measuredPress: 680 },
+          processCount: 2,
+          resultCount: 2
         },
         '62': {
           city: '潍坊-太原',
@@ -191,7 +197,9 @@ export default {
           tireTemperature1: [50, 35, 30, 30, 60],
           tireTemperature2: [50, 35, 30, 30, 60],
           pressureData1: { press: 650, measuredPress: 680 },
-          pressureData2: { press: 700, measuredPress: 720 }
+          pressureData2: { press: 700, measuredPress: 720 },
+          processCount: 2,
+          resultCount: 2
         },
         '04': {
           city: '潍坊-郑州港',
@@ -201,7 +209,9 @@ export default {
           tireTemperature1: [50, 35, 30, 30, 60],
           tireTemperature2: [50, 35, 30, 30, 60],
           pressureData1: { press: 700, measuredPress: 720 },
-          pressureData2: { press: 700, measuredPress: 720 }
+          pressureData2: { press: 700, measuredPress: 720 },
+          processCount: 2,
+          resultCount: 2
         }
       }
       this.detailRow = mapData[num]

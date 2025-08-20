@@ -6,11 +6,13 @@
 </template>
 
 <script lang="ts">
-import { Vue, Component } from 'vue-property-decorator'
+import { Vue, Component, Prop } from 'vue-property-decorator'
 import * as echarts from 'echarts'
 
 @Component
 export default class SpeedLineChart extends Vue {
+  @Prop({ default: '2次' }) processCount!: string
+
   private chartInstance: echarts.ECharts | null = null
 
   mounted() {
@@ -64,7 +66,7 @@ export default class SpeedLineChart extends Vue {
 
     this.chartInstance.setOption({
       legend: {
-        data: ['GPS车速记录'],
+        data: ['横向偏移量'],
         bottom: 0,
         left: 'center'
       },
@@ -86,7 +88,7 @@ export default class SpeedLineChart extends Vue {
       },
       series: [
         {
-          name: 'GPS车速记录',
+          name: '横向偏移量',
           type: 'line',
           data: speeds,
           symbol: 'circle',

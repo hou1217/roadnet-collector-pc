@@ -2,7 +2,7 @@
  * @Author: houyishuai
  * @Date: 2025-08-14 22:41:33
  * @LastEditors: houyishuai
- * @LastEditTime: 2025-08-19 17:06:00
+ * @LastEditTime: 2025-08-20 11:15:47
  * @Description: 
 -->
 <template>
@@ -13,7 +13,7 @@
       </div>
       <!-- 左侧信息区 -->
       <z-col :span="12">
-        <VehicleInfoCard title="浙A6Z320（车头）" duration="5分钟" processCount="2次" resultCount="2次" />
+        <VehicleInfoCard title="浙A6Z320（车头）" duration="5" :processCount="2" :resultCount="2" />
       </z-col>
       <!-- 右侧图表区 -->
       <z-col :span="12">
