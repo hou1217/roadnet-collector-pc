@@ -21,6 +21,7 @@
             :tireTempMap1="detailRow.tireMap1"
             :tireTempMap2="detailRow.tireMap2"
             :updateTime="detailRow.updateTime"
+            :tempTimes="detailRow.tempTimes"
             :tireTemperature1="detailRow.tireTemperature1"
             :tireTemperature2="detailRow.tireTemperature2"
             @selectTire="selectTire"
@@ -34,6 +35,8 @@
             :plateNumber2="detailRow.plateNumber2"
             :pressureData1="detailRow.pressureData1"
             :pressureData2="detailRow.pressureData2"
+            :updateTime="detailRow.updateTime"
+            :pressureTimes="detailRow.pressureTimes"
             :tirePress1="detailRow.tirePress1"
             :tirePress2="detailRow.tirePress2"
           />
@@ -202,6 +205,23 @@ export default {
     this.initData()
   },
   methods: {
+    // 生成时间点数组的函数（只保留小时和分钟）
+    generateTimePoints(startTime, hoursInterval, pointsCount) {
+      // eslint-disable-next-line
+      const start = new Date(startTime)
+      const timePoints = []
+
+      for (let i = 0; i < pointsCount; i++) {
+        const timePoint = new Date(start.getTime() + i * hoursInterval * 60 * 60 * 1000)
+        // 格式化时间只保留小时和分钟
+        const hours = String(timePoint.getHours()).padStart(2, '0')
+        const minutes = String(timePoint.getMinutes()).padStart(2, '0')
+        timePoints.push(`${hours}:${minutes}`)
+      }
+      console.debug('Generated time points:', timePoints)
+
+      return timePoints
+    },
     initSpeedData(truckNumber, startDate = '', endDate = '') {
       fetchTrackData({
         truckNumber: '冀RA2112',
@@ -382,6 +402,7 @@ export default {
         this.detailRow.city = res.lineName
         this.detailRow.distance = res.distance
         this.detailRow.timeCost = this.formatMinutesToHoursAndMinutes(res.timeCost)
+        // header的时间
         if (res.departActualTime) {
           const time = res.departActualTime
           // eslint-disable-next-line
@@ -394,8 +415,17 @@ export default {
         } else {
           this.detailRow.date = new Date().toLocaleString()
         }
+        // 车牌号
         this.detailRow.plateNumber = res.truckPlateNumber || '未知车牌'
         this.detailRow.plateNumber2 = res.containerPlateNumber[0] || '未知车牌'
+        // 胎温的时间
+        if (res.tyreTemperatureDetectTime) {
+          this.detailRow.tempTimes = this.generateTimePoints(res.tyreTemperatureDetectTime, 3, 5)
+        }
+        // 胎压的时间
+        if (res.tyrePressureDetectTime) {
+          this.detailRow.pressureTimes = this.generateTimePoints(res.tyrePressureDetectTime, 3, 5)
+        }
         // 格式化日期为指定格式的函数
         const formatDateToStandard = date => {
           // eslint-disable-next-line
@@ -409,6 +439,7 @@ export default {
 
           return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
         }
+        // 速度的时间
         this.initSpeedData(
           res.truckPlateNumber,
           formatDateToStandard(res.overSpeedDetectTime),

@@ -28,7 +28,7 @@ export default class TaskInfoHeader extends Vue {
 
   @Prop({ default: '白天' }) timeType!: string
 
-  @Prop({ default: '199KM' }) distance!: string
+  @Prop({ default: '199' }) distance!: string
 
   @Prop({ default: '2时16分' }) timeCost!: string
 

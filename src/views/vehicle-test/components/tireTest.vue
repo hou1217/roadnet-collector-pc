@@ -150,6 +150,10 @@ export default {
       type: String,
       default: () => '2025-08-09 12:01'
     },
+    tempTimes: {
+      type: Array,
+      default: () => []
+    },
     tireTemperature1: {
       type: Array,
       default: () => [50, 35, 30, 30, 60]
@@ -189,11 +193,26 @@ export default {
       // 胎温数据
     }
   },
+  watch: {
+    // 监听 tempTimes 变化
+    tempTimes: {
+      handler(newVal, oldVal) {
+        // 确保数据有效且图表已初始化
+        if (newVal && newVal.length > 0) {
+          this.$nextTick(() => {
+            this.updateChart1()
+            this.updateChart2()
+          })
+        }
+      },
+      deep: true // 深度监听数组变化
+    }
+  },
   mounted() {
-    this.$nextTick(() => {
+    if (this.tempTimes.length > 0) {
       this.initLineChart1()
       this.initLineChart2()
-    })
+    }
   },
   beforeDestroy() {
     // 销毁图表实例，防止内存泄漏
@@ -207,6 +226,44 @@ export default {
     }
   },
   methods: {
+    // 更新图表1
+    updateChart1() {
+      if (this.chart1 && this.tempTimes.length > 0) {
+        const option = {
+          xAxis: {
+            data: this.tempTimes
+          },
+          series: [
+            {
+              data: this.tireTemperature1
+            }
+          ]
+        }
+        this.chart1.setOption(option)
+      } else if (this.tempTimes.length > 0) {
+        // 如果图表未初始化，则初始化
+        this.initLineChart1()
+      }
+    },
+    // 更新图表2
+    updateChart2() {
+      if (this.chart2 && this.tempTimes.length > 0) {
+        const option = {
+          xAxis: {
+            data: this.tempTimes
+          },
+          series: [
+            {
+              data: this.tireTemperature2
+            }
+          ]
+        }
+        this.chart2.setOption(option)
+      } else if (this.tempTimes.length > 0) {
+        // 如果图表未初始化，则初始化
+        this.initLineChart2()
+      }
+    },
     // 计算温度百分比位置
     getTemperaturePercentage(temperature) {
       return Math.min(Math.max((temperature / 100) * 100, 0), 100)
@@ -223,7 +280,7 @@ export default {
       this.chart1 = echarts.init(chartDom)
       const option = {
         title: {
-          text: '24小时胎温变化曲线',
+          text: '12小时胎温变化曲线',
           subtext: `更新时间：${this.updateTime}`,
           subtextStyle: {
             fontSize: 14,
@@ -241,7 +298,7 @@ export default {
         xAxis: {
           type: 'category',
           boundaryGap: false,
-          data: ['12:00', '18:00', '00:00', '06:00', '12:00']
+          data: this.tempTimes
         },
         yAxis: [
           {
@@ -302,8 +359,8 @@ export default {
       this.chart2 = echarts.init(chartDom)
       const option = {
         title: {
-          text: '24小时胎温变化曲线',
-          subtext: '更新时间：2025-08-09 12:01:32',
+          text: '12小时胎温变化曲线',
+          subtext: `更新时间：${this.updateTime}`,
           subtextStyle: {
             fontSize: 14,
             color: '#666'
@@ -320,7 +377,7 @@ export default {
         xAxis: {
           type: 'category',
           boundaryGap: false,
-          data: ['12:00', '18:00', '00:00', '06:00', '12:00']
+          data: this.tempTimes
         },
         yAxis: [
           {

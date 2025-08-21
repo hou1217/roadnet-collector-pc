@@ -153,6 +153,14 @@ export default {
     tirePress2: {
       type: Array,
       default: () => [680, 670, 690, 700, 710] // 修改为600-800之间的值
+    },
+    updateTime: {
+      type: String,
+      default: () => '2025-08-09 12:01'
+    },
+    pressureTimes: {
+      type: Array,
+      default: () => []
     }
   },
   data() {
@@ -164,6 +172,21 @@ export default {
       chart3: null,
       chart4: null
       // 胎压数据
+    }
+  },
+  watch: {
+    // 监听 pressureTimes 变化
+    pressureTimes: {
+      handler(newVal, oldVal) {
+        // 确保数据有效且图表已初始化
+        if (newVal && newVal.length > 0) {
+          this.$nextTick(() => {
+            this.updateChart3()
+            this.updateChart4()
+          })
+        }
+      },
+      deep: true // 深度监听数组变化
     }
   },
   mounted() {
@@ -190,6 +213,45 @@ export default {
     }
   },
   methods: {
+    // 更新图表3
+    updateChart3() {
+      if (this.chart3 && this.pressureTimes.length > 0) {
+        const option = {
+          xAxis: {
+            data: this.pressureTimes
+          },
+          series: [
+            {
+              data: this.tirePress1
+            }
+          ]
+        }
+        this.chart3.setOption(option)
+      } else if (this.pressureTimes.length > 0) {
+        // 如果图表未初始化，则初始化
+        this.initLineChart3()
+      }
+    },
+    // 更新图表4
+    updateChart4() {
+      if (this.chart4 && this.pressureTimes.length > 0) {
+        const option = {
+          xAxis: {
+            data: this.pressureTimes
+          },
+          series: [
+            {
+              data: this.tirePress2
+            }
+          ]
+        }
+        this.chart4.setOption(option)
+      } else if (this.pressureTimes.length > 0) {
+        // 如果图表未初始化，则初始化
+        this.initLineChart4()
+      }
+    },
+    // 处理窗口大小变化
     handleResize() {
       if (this.chart3) {
         setTimeout(() => {
@@ -228,8 +290,8 @@ export default {
       this.chart3 = echarts.init(chartDom)
       const option = {
         title: {
-          text: '24小时胎压变化曲线',
-          subtext: '更新时间：2025-08-09 12:01:32',
+          text: '12小时胎压变化曲线',
+          subtext: `更新时间：${this.updateTime}`,
           subtextStyle: {
             fontSize: 14,
             color: '#666'
@@ -246,7 +308,7 @@ export default {
         xAxis: {
           type: 'category',
           boundaryGap: false,
-          data: ['12:00', '18:00', '00:00', '06:00', '12:00']
+          data: this.pressureTimes
         },
         yAxis: [
           // {
@@ -315,8 +377,8 @@ export default {
       this.chart4 = echarts.init(chartDom)
       const option = {
         title: {
-          text: '24小时胎压变化曲线',
-          subtext: '更新时间：2025-08-09 12:01:32',
+          text: '12小时胎压变化曲线',
+          subtext: `更新时间：${this.updateTime}`,
           subtextStyle: {
             fontSize: 14,
             color: '#666'
@@ -333,7 +395,7 @@ export default {
         xAxis: {
           type: 'category',
           boundaryGap: false,
-          data: ['12:00', '18:00', '00:00', '06:00', '12:00']
+          data: this.pressureTimes
         },
         yAxis: [
           // {
