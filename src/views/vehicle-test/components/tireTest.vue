@@ -368,6 +368,7 @@ export default {
         this.chart2.resize()
       }
     },
+    // 选择车头轮胎
     setActiveTire1(tire) {
       this.activeTire1 = tire
       // 更新车头对应的胎温与实测温度
@@ -379,6 +380,7 @@ export default {
       this.$emit('selectTire', { position: 'head', tire, ...this.tireState1 })
       this.$emit('update:tireData1', { ...this.tireState1 })
     },
+    // 选择挂车轮胎
     setActiveTire2(tire) {
       this.activeTire2 = tire
       // 更新甩挂对应的胎温与实测温度
