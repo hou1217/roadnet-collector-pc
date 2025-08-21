@@ -1,7 +1,7 @@
 <template>
   <div class="yawn-test">
     <z-card>
-      <div class="stat-title">浙A6Z320（车头）</div>
+      <div class="stat-title">{{ plateNumber }}（车头）</div>
       <z-tabs v-model="activeName" @tab-click="handleClick">
         <z-tab-pane label="图片资料" name="first">
           <div class="image-scroll-container">
@@ -29,6 +29,12 @@
 <script>
 export default {
   name: 'YawnTest',
+  props: {
+    plateNumber: {
+      type: String,
+      default: ''
+    }
+  },
   data() {
     return {
       activeName: 'first',

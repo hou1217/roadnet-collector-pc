@@ -2,7 +2,7 @@
  * @Author: houyishuai
  * @Date: 2025-08-15 16:46:16
  * @LastEditors: houyishuai
- * @LastEditTime: 2025-08-20 11:08:54
+ * @LastEditTime: 2025-08-21 16:12:18
  * @Description: 
 -->
 <template>
@@ -20,7 +20,7 @@
     <div class="info-row">
       <span class="info-label">测试结果：</span>
       <span class="info-value">
-        已正常产生 <span class="highlight">{{ resultCount }}次</span> 报警
+        已正常产生 <span class="highlight">{{ warnCount }}次</span> 报警
       </span>
     </div>
   </div>
@@ -39,7 +39,7 @@ export default class VehicleInfoCard extends Vue {
 
   @Prop({ default: '超速' }) processName!: string
 
-  @Prop({ default: 2 }) resultCount!: number
+  @Prop({ default: 2 }) warnCount!: number
 }
 </script>
 

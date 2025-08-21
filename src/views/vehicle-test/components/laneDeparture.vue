@@ -2,24 +2,16 @@
  * @Author: houyishuai
  * @Date: 2025-08-14 22:41:33
  * @LastEditors: houyishuai
- * @LastEditTime: 2025-08-20 13:17:21
+ * @LastEditTime: 2025-08-21 14:52:41
  * @Description: 
 -->
 <template>
   <z-card class="vehicle-test-detail-card">
     <z-row :gutter="24">
-      <div class="vehicle-title">
-        浙A6Z320（车头）
-      </div>
+      <div class="vehicle-title">{{ plateNumber }}（车头）</div>
       <!-- 左侧信息区 -->
       <z-col :span="8">
-        <VehicleInfoCard
-          title="浙A6Z320（车头）"
-          duration="5"
-          :processCount="processCount"
-          processName="车道偏离"
-          :resultCount="resultCount"
-        />
+        <VehicleInfoCard duration="5" :processCount="processCount" processName="车道偏离" :resultCount="resultCount" />
       </z-col>
       <!-- 右侧图表区 -->
       <z-col :span="16">
@@ -49,6 +41,8 @@ import DeviateLineChart from './common/deviateLineChart.vue'
   components: { VehicleInfoCard, SpeedBandChart, DeviateLineChart }
 })
 export default class VehicleTestDetail extends Vue {
+  @Prop({ default: '浙A6Z320' }) plateNumber!: string
+
   @Prop({ default: 2 }) processCount!: number
 
   @Prop({ default: 2 }) resultCount!: number

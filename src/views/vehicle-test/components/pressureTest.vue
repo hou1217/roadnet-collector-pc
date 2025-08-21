@@ -2,7 +2,7 @@
   <z-row :gutter="16" class="tire-test">
     <z-col :span="12">
       <z-card shadow="hover">
-        <div class="stat-title">浙A6Z320（车头）</div>
+        <div class="stat-title">{{ plateNumber }}（车头）</div>
         <div>
           <z-button
             v-for="(tire, index) in tireList1"
@@ -58,7 +58,7 @@
     </z-col>
     <z-col :span="12">
       <z-card shadow="hover">
-        <div class="stat-title">浙AFH83挂（甩挂）</div>
+        <div class="stat-title">{{ plateNumber2 }}（甩挂）</div>
         <div>
           <z-button
             v-for="(tire, index) in tireList2"
@@ -120,6 +120,14 @@ import * as echarts from 'echarts/dist/echarts.min.js'
 export default {
   name: 'PressureTest',
   props: {
+    plateNumber: {
+      type: String,
+      default: ''
+    },
+    plateNumber2: {
+      type: String,
+      default: ''
+    },
     pressureData1: {
       type: Object,
       default: () => {

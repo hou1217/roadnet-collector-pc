@@ -2,25 +2,23 @@
  * @Author: houyishuai
  * @Date: 2025-08-14 22:41:33
  * @LastEditors: houyishuai
- * @LastEditTime: 2025-08-20 11:15:47
+ * @LastEditTime: 2025-08-21 16:13:41
  * @Description: 
 -->
 <template>
   <z-card class="vehicle-test-detail-card">
     <z-row :gutter="24">
-      <div class="vehicle-title">
-        浙A6Z320（车头）
-      </div>
+      <div class="vehicle-title">{{ plateNumber }}（车头）</div>
       <!-- 左侧信息区 -->
       <z-col :span="12">
-        <VehicleInfoCard title="浙A6Z320（车头）" duration="5" :processCount="2" :resultCount="2" />
+        <VehicleInfoCard duration="5" :processCount="overSpeedCount" :warnCount="warnCount" />
       </z-col>
       <!-- 右侧图表区 -->
       <z-col :span="12">
         <!-- 图表内容 -->
         <div class="right-zone">
           <div class="chart-section">
-            <SpeedLineChart />
+            <SpeedLineChart :backData="backData" />
           </div>
         </div>
       </z-col>
@@ -29,7 +27,7 @@
 </template>
 
 <script lang="ts">
-import { Vue, Component } from 'vue-property-decorator'
+import { Vue, Component, Prop } from 'vue-property-decorator'
 import VehicleInfoCard from './common/vehicleInfoCard.vue'
 import SpeedBandChart from './common/speedBandChart.vue'
 import SpeedLineChart from './common/speedLineChart.vue'
@@ -38,6 +36,14 @@ import SpeedLineChart from './common/speedLineChart.vue'
   components: { VehicleInfoCard, SpeedBandChart, SpeedLineChart }
 })
 export default class VehicleTestDetail extends Vue {
+  @Prop({ default: '浙A6Z320' }) plateNumber!: string
+
+  @Prop({ default: 0 }) overSpeedCount!: number
+
+  @Prop({ default: 0 }) warnCount!: number
+
+  @Prop() backData!: { gpsDates: string[]; speeds: number[] }
+
   mounted() {}
 }
 </script>
