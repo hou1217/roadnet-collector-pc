@@ -2,7 +2,7 @@
  * @Author: houyishuai
  * @Date: 2025-08-14 22:41:33
  * @LastEditors: houyishuai
- * @LastEditTime: 2025-08-21 16:13:41
+ * @LastEditTime: 2025-08-21 16:45:27
  * @Description: 
 -->
 <template>
@@ -42,7 +42,13 @@ export default class VehicleTestDetail extends Vue {
 
   @Prop({ default: 0 }) warnCount!: number
 
-  @Prop() backData!: { gpsDates: string[]; speeds: number[] }
+  @Prop({
+    default: () => ({
+      gpsDates: ['04:00', '04:05', '04:10', '04:15', '04:20', '04:25', '04:30', '04:35', '04:40', '04:45'],
+      speeds: [75.86, 78.85, 77.63, 77.81, 77.38, 77.45, 79.07, 79.25, 77.63, 77.81]
+    })
+  })
+  backData!: { gpsDates: string[]; speeds: number[] }
 
   mounted() {}
 }
