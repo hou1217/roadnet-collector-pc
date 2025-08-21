@@ -1,12 +1,21 @@
 <template>
   <div class="task-detail-container">
     <!-- Header -->
-    <TaskHeader :taskId="detailRow.taskNo" :city="detailRow.city" />
+    <TaskHeader
+      :taskId="detailRow.taskNo"
+      :city="detailRow.city"
+      :date="detailRow.date"
+      :timeType="detailRow.timeType"
+      :distance="detailRow.distance"
+      :timeCost="detailRow.timeCost"
+    />
     <!-- Body -->
     <div class="task-detail-body">
       <z-tabs v-model="activeName" @tab-click="handleClick">
         <z-tab-pane label="胎温测试" name="1">
           <TireTest
+            :plateNumber="detailRow.plateNumber"
+            :plateNumber2="detailRow.plateNumber2"
             :tireData1="detailRow.tireData1"
             :tireData2="detailRow.tireData2"
             :tireTempMap1="detailRow.tireMap1"
@@ -21,6 +30,8 @@
         </z-tab-pane>
         <z-tab-pane label="胎压测试" name="2">
           <PressureTest
+            :plateNumber="detailRow.plateNumber"
+            :plateNumber2="detailRow.plateNumber2"
             :pressureData1="detailRow.pressureData1"
             :pressureData2="detailRow.pressureData2"
             :tirePress1="detailRow.tirePress1"
@@ -28,38 +39,44 @@
           />
         </z-tab-pane>
         <z-tab-pane label="疲劳测试" name="3">
-          <YawnTest />
+          <YawnTest :plateNumber="detailRow.plateNumber" />
         </z-tab-pane>
         <z-tab-pane label="分神测试" name="4">
-          <YawnTest />
+          <YawnTest :plateNumber="detailRow.plateNumber" />
         </z-tab-pane>
         <z-tab-pane label="打哈欠测试" name="5">
-          <YawnTest />
+          <YawnTest :plateNumber="detailRow.plateNumber" />
         </z-tab-pane>
         <z-tab-pane label="抽烟测试" name="6">
-          <YawnTest />
+          <YawnTest :plateNumber="detailRow.plateNumber" />
         </z-tab-pane>
         <z-tab-pane label="超速测试" name="7">
-          <OverSpeed />
+          <OverSpeed
+            :plateNumber="detailRow.plateNumber"
+            :overSpeedCount="detailRow.overSpeedCount"
+            :warnCount="detailRow.warnCount"
+            :backData="detailRow.backData"
+          />
         </z-tab-pane>
         <z-tab-pane label="车道偏离测试" name="8">
           <LaneDeparture
+            :plateNumber="detailRow.plateNumber"
             :deviates="detailRow.deviates"
             :processCount="detailRow.processCount"
             :resultCount="detailRow.resultCount"
           />
         </z-tab-pane>
         <z-tab-pane label="长久闭眼测试" name="9">
-          <YawnTest />
+          <YawnTest :plateNumber="detailRow.plateNumber" />
         </z-tab-pane>
         <z-tab-pane label="频繁眨眼测试" name="10">
-          <YawnTest />
+          <YawnTest :plateNumber="detailRow.plateNumber" />
         </z-tab-pane>
         <z-tab-pane label="上下看测试" name="11">
-          <YawnTest />
+          <YawnTest :plateNumber="detailRow.plateNumber" />
         </z-tab-pane>
         <z-tab-pane label="左右看测试" name="12">
-          <YawnTest />
+          <YawnTest :plateNumber="detailRow.plateNumber" />
         </z-tab-pane>
       </z-tabs>
     </div>
@@ -73,6 +90,7 @@
 </template>
 <script>
 import { getQueryParam } from '@/utils'
+import { fetchPlanData, fetchTrackData } from '@/api/car'
 import Config from './config'
 import TaskHeader from './components/taskHeader'
 import TireTest from './components/tireTest'
@@ -184,6 +202,53 @@ export default {
     this.initData()
   },
   methods: {
+    initSpeedData(truckNumber, startDate = '', endDate = '') {
+      fetchTrackData({
+        truckNumber: '冀RA2112',
+        startDate,
+        endDate
+      })
+        .then(res => {
+          // 处理获取到的速度数据
+          console.debug('Speed data fetched:', res)
+          // 超速次数
+          this.detailRow.overSpeedCount = res.overSpeedCount || 0
+          // 预警次数
+          this.detailRow.warnCount = res.warnCount || 0
+          // 速度数据
+          const speeds = res.speeds || []
+          // 时间转换函数：将时间字符串转换为 mm:ss 格式
+          const formatToMinutesSeconds = timeStr => {
+            if (!timeStr) return '00:00'
+            // eslint-disable-next-line
+            const date = new Date(timeStr)
+            const minutes = String(date.getMinutes()).padStart(2, '0')
+            const seconds = String(date.getSeconds()).padStart(2, '0')
+            return `${minutes}:${seconds}`
+          }
+          const gpsDates = (res.gpsDates || []).map(formatToMinutesSeconds)
+          this.detailRow.backData = { gpsDates, speeds }
+        })
+        .catch(error => {
+          console.error('Error fetching speed data:', error)
+        })
+    },
+    formatMinutesToHoursAndMinutes(minutes) {
+      if (!minutes || minutes <= 0) {
+        return '0时0分'
+      }
+      const hours = Math.floor(minutes / 60)
+      const remainingMinutes = minutes % 60
+
+      if (hours > 0 && remainingMinutes > 0) {
+        return `${hours}时${remainingMinutes}分`
+      }
+      if (hours > 0) {
+        return `${hours}时`
+      }
+      return `${remainingMinutes}分`
+    },
+
     initData() {
       const id = getQueryParam('id')
       console.debug(id)
@@ -282,7 +347,7 @@ export default {
           efficiencyScore: 5
         }
       }
-      this.detailRow = mapData[num]
+      this.detailRow = mapData[num] || mapData['64'] // 默认使用64的配置
       // 根据 id 构造不同的轮胎温度映射，传给子组件
       const commonMap1 = {
         '1轴左': { temperature: 70, measuredTemp: 72 },
@@ -311,6 +376,45 @@ export default {
         this.detailRow.tireMap2 = commonMap2
       }
       this.detailRow.taskNo = id
+      fetchPlanData({ planCodes: id }).then(res => {
+        console.debug('计划数据', res)
+        // 覆盖模拟的数据
+        this.detailRow.city = res.lineName
+        this.detailRow.distance = res.distance
+        this.detailRow.timeCost = this.formatMinutesToHoursAndMinutes(res.timeCost)
+        if (res.departActualTime) {
+          const time = res.departActualTime
+          // eslint-disable-next-line
+          this.detailRow.date = new Date(time).toLocaleString()
+          // eslint-disable-next-line
+          const departTime = new Date(time)
+          const hour = departTime.getHours()
+          // 根据出发时间判断是白天还是晚上
+          this.detailRow.timeType = hour >= 6 && hour < 18 ? '白天' : '晚上'
+        } else {
+          this.detailRow.date = new Date().toLocaleString()
+        }
+        this.detailRow.plateNumber = res.truckPlateNumber || '未知车牌'
+        this.detailRow.plateNumber2 = res.containerPlateNumber[0] || '未知车牌'
+        // 格式化日期为指定格式的函数
+        const formatDateToStandard = date => {
+          // eslint-disable-next-line
+          const d = new Date(date)
+          const year = d.getFullYear()
+          const month = String(d.getMonth() + 1).padStart(2, '0')
+          const day = String(d.getDate()).padStart(2, '0')
+          const hours = String(d.getHours()).padStart(2, '0')
+          const minutes = String(d.getMinutes()).padStart(2, '0')
+          const seconds = String(d.getSeconds()).padStart(2, '0')
+
+          return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
+        }
+        this.initSpeedData(
+          res.truckPlateNumber,
+          formatDateToStandard(res.overSpeedDetectTime),
+          formatDateToStandard(res.overSpeedDetectTime + 5 * 60 * 1000)
+        )
+      })
     },
     handleClick(tab, event) {
       console.log(tab, event)
