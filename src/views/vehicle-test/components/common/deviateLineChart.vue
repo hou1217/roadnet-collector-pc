@@ -11,10 +11,10 @@ import * as echarts from 'echarts'
 
 @Component
 export default class SpeedLineChart extends Vue {
-  @Prop({ default: ['00:30', '01:00', '01:30', '02:00', '02:30', '03:00', '03:30', '04:00', '04:30', '05:00'] })
+  @Prop({ default: () => ['00:30', '01:00', '01:30', '02:00', '02:30', '03:00', '03:30', '04:00', '04:30', '05:00'] })
   times!: string[]
 
-  @Prop({ default: [28, 39, 54, 69, 82, 98, 102, 91, 83, 72] }) deviates!: number[]
+  @Prop({ default: () => [28, 39, 54, 69, 82, 98, 102, 91, 83, 72] }) deviates!: number[]
 
   private chartInstance: echarts.ECharts | null = null
 
