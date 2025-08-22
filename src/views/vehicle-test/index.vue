@@ -94,8 +94,10 @@
   </div>
 </template>
 <script>
+/* eslint-disable */
 import { getQueryParam } from '@/utils'
 import { fetchPlanData, fetchTrackData } from '@/api/car'
+import { getToken } from '@/api/common'
 import Config from './config'
 import TaskHeader from './components/taskHeader'
 import TireTest from './components/tireTest'
@@ -208,6 +210,16 @@ export default {
     this.initData()
   },
   methods: {
+    async fetchAccessToken(code) {
+      const origin = window.location.origin
+      const redirectUrl = encodeURIComponent(`${origin}/road-test-task`)
+      const res = await getToken({ code, redirectUrl })
+      if (res.data) {
+        localStorage.setItem('accessToken', String(res.data.access_token))
+        localStorage.setItem('expiredTime', String(res.data.expired_time))
+        localStorage.setItem('refreshToken', String(res.data.refresh_token))
+      }
+    },
     // 格式化日期为指定格式的函数
     formatDateToStandard(date) {
       // eslint-disable-next-line
@@ -322,8 +334,7 @@ export default {
       }
       return `${remainingMinutes}分`
     },
-
-    initData() {
+    getAllData() {
       const idParam = getQueryParam('id')
       // eslint-disable-next-line
       const id = isNaN(Number(idParam)) || !idParam ? '5241230084648002' : idParam
@@ -579,6 +590,16 @@ export default {
           )
         }
       })
+    },
+    async initData() {
+      const code = getQueryParam('code')
+      if (code) {
+        // 正在换 token，阻止业务请求
+        await this.fetchAccessToken(code)
+        this.getAllData()
+      } else {
+        this.getAllData()
+      }
     },
     handleClick(tab, event) {
       console.log(tab, event)
