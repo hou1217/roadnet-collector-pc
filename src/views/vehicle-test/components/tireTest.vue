@@ -198,6 +198,8 @@ export default {
     tempTimes: {
       handler(newVal, oldVal) {
         // 确保数据有效且图表已初始化
+        console.debug('tempTimes changed:', newVal, oldVal)
+        console.debug('tempTimes length:', newVal?.length)
         if (newVal && newVal.length > 0) {
           this.$nextTick(() => {
             this.updateChart1()
@@ -209,12 +211,21 @@ export default {
     }
   },
   mounted() {
-    if (this.tempTimes.length > 0) {
-      this.initLineChart1()
-      this.initLineChart2()
-    }
+    console.debug('tempTimes:', this.tempTimes)
+    this.$nextTick(() => {
+      if (this.tempTimes && this.tempTimes.length > 0) {
+        this.initLineChart1()
+        this.initLineChart2()
+        // eslint-disable-next-line
+        window.addEventListener('resize', this.handleResize)
+      } else {
+        console.debug('tempTimes is empty, skipping chart initialization')
+      }
+    })
   },
   beforeDestroy() {
+    // eslint-disable-next-line
+    window.removeEventListener('resize', this.handleResize)
     // 销毁图表实例，防止内存泄漏
     if (this.chart1) {
       this.chart1.dispose()
@@ -344,8 +355,6 @@ export default {
         ]
       }
       this.chart1.setOption(option)
-      // 监听窗口大小变化，自适应图表
-      window.addEventListener('resize', this.handleResize)
     },
     initLineChart2() {
       const chartDom = this.$refs.lineChart2
@@ -423,8 +432,6 @@ export default {
         ]
       }
       this.chart2.setOption(option)
-      // 监听窗口大小变化，自适应图表
-      window.addEventListener('resize', this.handleResize)
     },
     handleResize() {
       if (this.chart1) {

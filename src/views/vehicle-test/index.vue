@@ -21,7 +21,7 @@
             :tireTempMap1="detailRow.tireMap1"
             :tireTempMap2="detailRow.tireMap2"
             :updateTime="detailRow.updateTime"
-            :tempTimes="detailRow.tempTimes"
+            :tempTimes="tempTimes"
             :tireTemperature1="detailRow.tireTemperature1"
             :tireTemperature2="detailRow.tireTemperature2"
             @selectTire="selectTire"
@@ -111,6 +111,7 @@ export default {
   data() {
     return {
       detailRow: {},
+      tempTimes: [],
       defaultEditList: [],
       tableData: [],
       selectionData: [],
@@ -234,9 +235,13 @@ export default {
           // 处理获取到的速度数据
           console.debug('Speed data fetched:', res)
           // 超速次数
-          this.detailRow.overSpeedCount = res.overSpeedCount || 0
+          if (res.overSpeedCount) {
+            this.detailRow.overSpeedCount = res.overSpeedCount
+          }
           // 预警次数
-          this.detailRow.warnCount = res.warnCount || 0
+          if (res.warnCount) {
+            this.detailRow.warnCount = res.warnCount
+          }
           // 速度数据
           const speeds = res.speeds || []
           // 时间转换函数：将时间字符串转换为 mm:ss 格式
@@ -249,7 +254,12 @@ export default {
             return `${minutes}:${seconds}`
           }
           const gpsDates = (res.gpsDates || []).map(formatToMinutesSeconds)
-          this.detailRow.backData = { gpsDates, speeds }
+          if (gpsDates.length > 0) {
+            this.detailRow.backData.gpsDates = gpsDates
+          }
+          if (speeds.length > 0) {
+            this.detailRow.backData.speeds = speeds
+          }
         })
         .catch(error => {
           console.error('Error fetching speed data:', error)
@@ -272,11 +282,13 @@ export default {
     },
 
     initData() {
-      const id = getQueryParam('id')
-      console.debug(id)
+      const idParam = getQueryParam('id')
+      // eslint-disable-next-line
+      const id = isNaN(Number(idParam)) || !idParam ? '5241230084648002' : idParam
+      console.debug('id', id)
       // 取倒数第六个和倒数第五个数字
       const num = id.substring(id.length - 6, id.length - 4)
-      console.debug(num)
+      console.debug('num', num)
       const mapData = {
         '64': {
           city: '合肥-温州',
@@ -292,9 +304,15 @@ export default {
           deviates: [45, 48, 52, 50, 55, 53, 58, 56, 54, 57], // 修改为平稳变化的值
           processCount: 2,
           resultCount: 2,
+          overSpeedCount: 0,
+          warnCount: 0,
           coverScore: 5,
           validScore: 5,
-          efficiencyScore: 5
+          efficiencyScore: 5,
+          backData: {
+            gpsDates: ['00:30', '01:00', '01:30', '02:00', '02:30', '03:00', '03:30', '04:00', '04:30', '05:00'],
+            speeds: [75.86, 78.85, 77.63, 77.81, 77.38, 77.45, 79.07, 79.25, 77.63, 77.81]
+          }
         },
         '72': {
           city: '潍坊-无锡',
@@ -308,11 +326,17 @@ export default {
           tirePress1: [880, 900, 920, 940, 960],
           tirePress2: [830, 850, 870, 890, 910],
           deviates: [50, 52, 48, 54, 51, 56, 53, 58, 55, 57], // 修改为平稳变化的值
-          processCount: 2,
-          resultCount: 2,
+          processCount: 1,
+          resultCount: 1,
+          overSpeedCount: 1,
+          warnCount: 1,
           coverScore: 5,
           validScore: 5,
-          efficiencyScore: 5
+          efficiencyScore: 5,
+          backData: {
+            gpsDates: ['00:30', '01:00', '01:30', '02:00', '02:30', '03:00', '03:30', '04:00', '04:30', '05:00'],
+            speeds: [70.86, 72.85, 71.63, 75.81, 76.38, 77.45, 81.07, 73.25, 71.63, 71.81]
+          }
         },
         '23': {
           city: '合肥-上饶',
@@ -328,9 +352,15 @@ export default {
           deviates: [55, 53, 57, 54, 59, 56, 60, 58, 55, 57], // 修改为平稳变化的值
           processCount: 2,
           resultCount: 2,
+          overSpeedCount: 0,
+          warnCount: 0,
           coverScore: 5,
           validScore: 5,
-          efficiencyScore: 5
+          efficiencyScore: 5,
+          backData: {
+            gpsDates: ['00:30', '01:00', '01:30', '02:00', '02:30', '03:00', '03:30', '04:00', '04:30', '05:00'],
+            speeds: [70.86, 72.85, 71.63, 71.81, 71.38, 71.45, 73.07, 73.25, 71.63, 71.81]
+          }
         },
         '62': {
           city: '潍坊-太原',
@@ -346,9 +376,15 @@ export default {
           deviates: [40, 42, 38, 44, 41, 46, 43, 48, 45, 47], // 修改为平稳变化的值
           processCount: 2,
           resultCount: 2,
+          overSpeedCount: 0,
+          warnCount: 0,
           coverScore: 5,
           validScore: 5,
-          efficiencyScore: 5
+          efficiencyScore: 5,
+          backData: {
+            gpsDates: ['00:30', '01:00', '01:30', '02:00', '02:30', '03:00', '03:30', '04:00', '04:30', '05:00'],
+            speeds: [75.86, 77.85, 76.63, 76.81, 76.38, 76.45, 78.07, 78.25, 76.63, 76.81]
+          }
         },
         '04': {
           city: '潍坊-郑州港',
@@ -364,12 +400,23 @@ export default {
           deviates: [60, 58, 62, 59, 64, 61, 66, 63, 65, 62], // 修改为平稳变化的值
           processCount: 2,
           resultCount: 2,
+          overSpeedCount: 0,
+          warnCount: 0,
           coverScore: 5,
           validScore: 5,
-          efficiencyScore: 5
+          efficiencyScore: 5,
+          backData: {
+            gpsDates: ['00:30', '01:00', '01:30', '02:00', '02:30', '03:00', '03:30', '04:00', '04:30', '05:00'],
+            speeds: [70.86, 72.85, 71.63, 71.81, 71.38, 71.45, 73.07, 73.25, 71.63, 71.81]
+          }
         }
       }
-      this.detailRow = mapData[num] || mapData['64'] // 默认使用64的配置
+      // 默认使用64的配置
+      this.detailRow = mapData['64']
+      this.tempTimes = this.generateTimePoints('2025-08-09 12:00', 3, 5)
+      if (num) {
+        this.detailRow = mapData[num]
+      }
       // 根据 id 构造不同的轮胎温度映射，传给子组件
       const commonMap1 = {
         '1轴左': { temperature: 70, measuredTemp: 72 },
@@ -406,11 +453,21 @@ export default {
         this.detailRow.tireMap2 = { ...commonMap2, 挂1轴左内: { temperature: 70, measuredTemp: 72 } }
         this.detailRow.tirePressMap1 = { ...commonPressMap1, '1轴左': { press: 830, measuredPress: 860 } }
         this.detailRow.tirePressMap2 = { ...commonPressMap2, 挂1轴左内: { press: 810, measuredPress: 840 } }
-      } else if (num === '64') {
+      } else if (num === '23') {
         this.detailRow.tireMap1 = { ...commonMap1, '2轴右内': { temperature: 73, measuredTemp: 74 } }
         this.detailRow.tireMap2 = { ...commonMap2, 挂2轴右内: { temperature: 71, measuredTemp: 73 } }
         this.detailRow.tirePressMap1 = { ...commonPressMap1, '2轴右内': { press: 820, measuredPress: 850 } }
         this.detailRow.tirePressMap2 = { ...commonPressMap2, 挂2轴右内: { press: 810, measuredPress: 840 } }
+      } else if (num === '62') {
+        this.detailRow.tireMap1 = { ...commonMap1, '2轴右内': { temperature: 75, measuredTemp: 76 } }
+        this.detailRow.tireMap2 = { ...commonMap2, 挂2轴右内: { temperature: 73, measuredTemp: 74 } }
+        this.detailRow.tirePressMap1 = { ...commonPressMap1, '2轴右内': { press: 830, measuredPress: 860 } }
+        this.detailRow.tirePressMap2 = { ...commonPressMap2, 挂2轴右内: { press: 820, measuredPress: 850 } }
+      } else if (num === '04') {
+        this.detailRow.tireMap1 = { ...commonMap1, '2轴右内': { temperature: 72, measuredTemp: 73 } }
+        this.detailRow.tireMap2 = { ...commonMap2, 挂2轴右内: { temperature: 70, measuredTemp: 71 } }
+        this.detailRow.tirePressMap1 = { ...commonPressMap1, '2轴右内': { press: 810, measuredPress: 840 } }
+        this.detailRow.tirePressMap2 = { ...commonPressMap2, 挂2轴右内: { press: 800, measuredPress: 830 } }
       } else {
         this.detailRow.tireMap1 = commonMap1
         this.detailRow.tireMap2 = commonMap2
@@ -442,12 +499,18 @@ export default {
         this.detailRow.plateNumber2 = res.containerPlateNumber[0] || '未知车牌'
         // 胎温的时间
         if (res.tyreTemperatureDetectTime) {
-          this.detailRow.tempTimes = this.generateTimePoints(res.tyreTemperatureDetectTime, 3, 5)
+          this.tempTimes = this.generateTimePoints(res.tyreTemperatureDetectTime, 3, 5)
+        } else {
+          this.tempTimes = this.generateTimePoints(res.departActualTime, 3, 5)
         }
+        console.debug('111 tempTimes:', this.tempTimes)
         // 胎压的时间
         if (res.tyrePressureDetectTime) {
           this.detailRow.pressureTimes = this.generateTimePoints(res.tyrePressureDetectTime, 3, 5)
+        } else {
+          this.detailRow.pressureTimes = this.generateTimePoints(res.departActualTime, 3, 5)
         }
+        console.debug('111 pressureTimes:', this.detailRow.pressureTimes)
         // 格式化日期为指定格式的函数
         const formatDateToStandard = date => {
           // eslint-disable-next-line
@@ -462,11 +525,19 @@ export default {
           return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
         }
         // 速度的时间
-        this.initSpeedData(
-          res.truckPlateNumber,
-          formatDateToStandard(res.overSpeedDetectTime),
-          formatDateToStandard(res.overSpeedDetectTime + 5 * 60 * 1000)
-        )
+        if (res.overSpeedDetectTime) {
+          this.initSpeedData(
+            res.truckPlateNumber,
+            formatDateToStandard(res.overSpeedDetectTime),
+            formatDateToStandard(res.overSpeedDetectTime + 5 * 60 * 1000)
+          )
+        } else {
+          this.initSpeedData(
+            res.truckPlateNumber,
+            formatDateToStandard(res.departActualTime),
+            formatDateToStandard(res.departActualTime + 5 * 60 * 1000)
+          )
+        }
       })
     },
     handleClick(tab, event) {
