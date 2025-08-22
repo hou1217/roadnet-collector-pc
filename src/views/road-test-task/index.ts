@@ -4,6 +4,9 @@ import ZMap from '@zto-maps/ZMap-X/dist/ZMap'
 // 饼状图
 export function initDoughnutChart(chartDom: HTMLDivElement, pieData: any[], total: number) {
   if (!chartDom) return
+  // 确保数据不为 null，如果为 null 则使用空数组
+  const safePieData = pieData || []
+  const safeTotal = total ?? 0
   const myChart = echarts.init(chartDom)
   myChart.setOption({
     tooltip: {
@@ -16,9 +19,9 @@ export function initDoughnutChart(chartDom: HTMLDivElement, pieData: any[], tota
       itemWidth: 10,
       itemHeight: 10,
       textStyle: { fontSize: 14 },
-      data: pieData.map(item => item.name),
+      data: safePieData.map(item => item.name),
       formatter(name: string) {
-        const item = pieData.find(d => d.name === name)
+        const item = safePieData.find(d => d.name === name)
         return `${name}  ${item ? item.value : ''}`
       }
     },
@@ -32,7 +35,7 @@ export function initDoughnutChart(chartDom: HTMLDivElement, pieData: any[], tota
         label: {
           show: true,
           position: 'center',
-          formatter: `{b|${total}}\n{c|总量}`,
+          formatter: `{b|${safeTotal}}\n{c|总量}`,
           rich: {
             b: { fontSize: 32, fontWeight: 600, color: '#222' },
             c: { fontSize: 16, color: '#888', padding: [8, 0, 0, 0] }
@@ -42,7 +45,7 @@ export function initDoughnutChart(chartDom: HTMLDivElement, pieData: any[], tota
           label: { show: true, fontSize: 32, fontWeight: 'bold' }
         },
         labelLine: { show: false },
-        data: pieData
+        data: safePieData
       }
     ]
   })
@@ -57,43 +60,83 @@ export function initLineChart(chartDom: HTMLDivElement, trendData: any[]) {
   const myChart = echarts.init(chartDom)
 
   const xData = (trendData && trendData.map((item: any) => item.time)) || []
-  const normalData = (trendData && trendData.map((item: any) => item.normalNum)) || []
-  const errorData = (trendData && trendData.map((item: any) => item.errorNum)) || []
+  const normalData = (trendData && trendData.map((item: any) => item.normalNum ?? 0)) || []
+  const errorData = (trendData && trendData.map((item: any) => item.errorNum ?? 0)) || []
   const option = {
     tooltip: {
-      trigger: 'axis'
+      trigger: 'axis',
+      axisPointer: {
+        type: 'cross'
+      }
     },
     legend: {
       bottom: 0,
       left: 'center',
-      data: ['正常', '异常']
+      data: ['正常', '异常'],
+      textStyle: {
+        fontSize: 12
+      }
+    },
+    grid: {
+      left: '3%',
+      right: '4%',
+      bottom: '15%',
+      top: '10%',
+      containLabel: true
     },
     xAxis: {
       type: 'category',
       boundaryGap: false,
-      data: xData
+      data: xData,
+      axisLine: {
+        lineStyle: {
+          color: '#e5e6eb'
+        }
+      },
+      axisLabel: {
+        color: '#999',
+        fontSize: 12
+      }
     },
     yAxis: {
-      type: 'value'
+      type: 'value',
+      axisLine: {
+        lineStyle: {
+          color: '#e5e6eb'
+        }
+      },
+      axisLabel: {
+        color: '#999',
+        fontSize: 12
+      },
+      splitLine: {
+        lineStyle: {
+          color: '#f5f5f5'
+        }
+      }
     },
     series: [
       {
         name: '正常',
         type: 'line',
-        stack: '总量',
-        areaStyle: {},
-        lineStyle: { color: '#3ac67c' },
+        areaStyle: {
+          color: 'rgba(58, 198, 124, 0.1)'
+        },
+        lineStyle: { color: '#3ac67c', width: 2 },
         itemStyle: { color: '#3ac67c' },
-        data: normalData
+        data: normalData,
+        smooth: true
       },
       {
         name: '异常',
         type: 'line',
-        stack: '总量',
-        areaStyle: {},
+        areaStyle: {
+          color: 'rgba(245, 108, 108, 0.1)'
+        },
         data: errorData,
-        lineStyle: { color: '#f56c6c' },
-        itemStyle: { color: '#f56c6c' }
+        lineStyle: { color: '#f56c6c', width: 2 },
+        itemStyle: { color: '#f56c6c' },
+        smooth: true
       }
     ]
   }
@@ -102,9 +145,11 @@ export function initLineChart(chartDom: HTMLDivElement, trendData: any[]) {
 
 // 地图轨迹展示
 export function initMapTrack(map: any, geom: any) {
+  // 确保 geom 数据不为 null
+  const safeGeom = geom || { type: 'FeatureCollection', features: [] }
   map.addSource('line', {
     type: 'geojson',
-    data: geom
+    data: safeGeom
   })
 
   map.addLayer({
@@ -117,7 +162,16 @@ export function initMapTrack(map: any, geom: any) {
     }
   })
 
-  const coordinatesList = geom.features[0].geometry.coordinates
+  // 确保有有效的坐标数据
+  if (!safeGeom.features || safeGeom.features.length === 0 || !safeGeom.features[0].geometry) {
+    return
+  }
+
+  const coordinatesList = safeGeom.features[0].geometry.coordinates
+  if (!coordinatesList || coordinatesList.length === 0) {
+    return
+  }
+
   const bounds = coordinatesList.reduce((bounds: any, coord: any) => {
     return bounds.extend(coord)
   }, new ZMap.LngLatBounds(coordinatesList[0], coordinatesList[0]))
