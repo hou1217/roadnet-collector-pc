@@ -158,7 +158,9 @@ export default {
         挂2轴左内: { temperature: 70, measuredTemp: 72 },
         挂2轴右内: { temperature: 70, measuredTemp: 72 },
         挂备胎: { temperature: 70, measuredTemp: 72 }
-      }
+      },
+      id: '5241230084648002',
+      updateTime: '2025-08-09 12:00:00',
     }
   },
   computed: {
@@ -212,7 +214,7 @@ export default {
   methods: {
     async fetchAccessToken(code) {
       const origin = window.location.origin
-      const redirectUrl = encodeURIComponent(`${origin}/road-test-task`)
+      const redirectUrl = encodeURIComponent(`${origin}/cat-test?id=${this.id}`)
       const res = await getToken({ code, redirectUrl })
       if (res.data) {
         localStorage.setItem('accessToken', String(res.data.access_token))
@@ -289,15 +291,15 @@ export default {
           // 处理获取到的速度数据
           console.debug('Speed data fetched:', res)
           // 超速次数
-          if (res.overSpeedCount) {
-            this.detailRow.overSpeedCount = res.overSpeedCount
+          if (res?.overSpeedCount) {
+            this.detailRow.overSpeedCount = res?.overSpeedCount
           }
           // 预警次数
-          if (res.warnCount) {
-            this.detailRow.warnCount = res.warnCount
+          if (res?.warnCount) {
+            this.detailRow.warnCount = res?.warnCount
           }
           // 速度数据
-          const speeds = res.speeds || []
+          const speeds = res?.speeds || []
           // 时间转换函数：将时间字符串转换为 mm:ss 格式
           const formatToMinutesSeconds = timeStr => {
             if (!timeStr) return '00:00'
@@ -307,7 +309,7 @@ export default {
             const seconds = String(date.getSeconds()).padStart(2, '0')
             return `${minutes}:${seconds}`
           }
-          const gpsDates = (res.gpsDates || []).map(formatToMinutesSeconds)
+          const gpsDates = (res?.gpsDates || []).map(formatToMinutesSeconds)
           if (gpsDates.length > 0) {
             this.detailRow.backData.gpsDates = gpsDates
           }
@@ -337,10 +339,10 @@ export default {
     getAllData() {
       const idParam = getQueryParam('id')
       // eslint-disable-next-line
-      const id = isNaN(Number(idParam)) || !idParam ? '5241230084648002' : idParam
-      console.debug('id', id)
+      this.id = isNaN(Number(idParam)) || !idParam ? '5241230084648002' : idParam
+      console.debug('id', this.id)
       // 取倒数第六个和倒数第五个数字
-      const num = id.substring(id.length - 6, id.length - 4)
+      const num = this.id.substring(this.id.length - 6, this.id.length - 4)
       console.debug('num', num)
       const mapData = {
         '64': {
@@ -527,8 +529,8 @@ export default {
         this.detailRow.tirePressMap1 = commonPressMap1
         this.detailRow.tirePressMap2 = commonPressMap2
       }
-      this.detailRow.taskNo = id
-      fetchPlanData({ planCodes: id }).then(res => {
+      this.detailRow.taskNo = this.id
+      fetchPlanData({ planCodes: this.id }).then(res => {
         console.debug('计划数据', res)
         // 覆盖模拟的数据
         this.detailRow.city = res.lineName || '合肥-上海'
@@ -561,7 +563,7 @@ export default {
         console.debug('111 updateTime:', this.updateTime)
         // 车牌号
         this.detailRow.plateNumber = res.truckPlateNumber || '未知车牌'
-        this.detailRow.plateNumber2 = res.containerPlateNumber[0] || '未知车牌'
+        this.detailRow.plateNumber2 = res.containerPlateNumber?.[0] || '未知车牌'
 
         if (res.arriveActualTime && res.departActualTime) {
           // 胎温的时间
