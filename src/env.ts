@@ -30,7 +30,7 @@ const envObj: Record<Env, Property> = {
   },
   // 测试
   TEST: {
-    frontDomain: ['http://localhost:8080', 'http://localhost:8081'],
+    frontDomain: ['http://test-road-network-collector-dme.test.ztosys.com'],
     // serve: 'http://zmap-openapi.gw-test.ztosys.com',
     // serve: 'https://zmap-openapi-test.zt-express.com',
     serve: 'https://zmap-openapi.gw.zt-express.com',
