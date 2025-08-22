@@ -221,6 +221,35 @@ export default {
 
       return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
     },
+    // 只格式化时间为 时:分
+    formatTime(date) {
+      const hours = String(date.getHours()).padStart(2, '0')
+      const minutes = String(date.getMinutes()).padStart(2, '0')
+      return `${hours}:${minutes}`
+    },
+    generateTimePointsBetween(startTime, endTime, middlePoints) {
+      const start = new Date(startTime)
+      const end = new Date(endTime)
+
+      // 结果数组
+      const result = []
+
+      // 添加开始时间（只显示时和分）
+      result.push(this.formatTime(start))
+
+      // 生成中间的时间点
+      if (middlePoints > 0) {
+        const interval = (end - start) / (middlePoints + 1)
+        for (let i = 1; i <= middlePoints; i++) {
+          const middleTime = new Date(start.getTime() + interval * i)
+          result.push(this.formatTime(middleTime))
+        }
+      }
+
+      // 添加结束时间（只显示时和分）
+      result.push(this.formatTime(end))
+      return result
+    },
     // 生成时间点数组的函数（只保留小时和分钟）
     generateTimePoints(startTime, hoursInterval, pointsCount) {
       // eslint-disable-next-line
@@ -522,19 +551,17 @@ export default {
         // 车牌号
         this.detailRow.plateNumber = res.truckPlateNumber || '未知车牌'
         this.detailRow.plateNumber2 = res.containerPlateNumber[0] || '未知车牌'
-        // 胎温的时间
-        if (res.tyreTemperatureDetectTime) {
-          this.tempTimes = this.generateTimePoints(res.tyreTemperatureDetectTime, 3, 5)
+
+        if (res.arriveActualTime && res.departActualTime) {
+          // 胎温的时间
+          this.tempTimes = this.generateTimePointsBetween(res.departActualTime, res.arriveActualTime, 3)
+          // 胎压的时间
+          this.detailRow.pressureTimes = this.generateTimePointsBetween(res.departActualTime, res.arriveActualTime, 3)
         } else {
           this.tempTimes = this.generateTimePoints(res.departActualTime, 3, 5)
-        }
-        console.debug('111 tempTimes:', this.tempTimes)
-        // 胎压的时间
-        if (res.tyrePressureDetectTime) {
-          this.detailRow.pressureTimes = this.generateTimePoints(res.tyrePressureDetectTime, 3, 5)
-        } else {
           this.detailRow.pressureTimes = this.generateTimePoints(res.departActualTime, 3, 5)
         }
+        console.debug('111 tempTimes:', this.tempTimes)
         console.debug('111 pressureTimes:', this.detailRow.pressureTimes)
 
         // 速度的时间
