@@ -56,8 +56,8 @@ async function request(method: string, path: string, data: any, config = {}, typ
     const headers: HeadersInit = {
       'Content-Type': type === 'json' ? 'application/json' : 'application/json',
       'x-iam-token': localStorage.getItem('accessToken') || '',
-      ...config.headers
-      // 'x-dubbo-tag': 'ztdtkfptv1776fat'
+      ...config.headers,
+      'x-dubbo-tag': 'ztdtkfptv1782fat'
     }
     const body = method.toLowerCase() !== 'get' ? JSON.stringify(data) : undefined
 
@@ -77,9 +77,15 @@ async function request(method: string, path: string, data: any, config = {}, typ
 
     const res = await response.json()
     const statusCode = res?.statusCode
+    const status = res?.status
+    const message = res?.message || ''
 
-    if (statusCode === 'S208') {
-      redirectLogin()
+    if (statusCode === 'S208' && !status) {
+      if (message === 'Token不能为空') {
+        redirectLogin()
+      } else {
+        console.error(message)
+      }
     }
 
     return res
