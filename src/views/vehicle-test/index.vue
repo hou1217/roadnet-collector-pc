@@ -20,7 +20,7 @@
             :tireData2="detailRow.tireData2"
             :tireTempMap1="detailRow.tireMap1"
             :tireTempMap2="detailRow.tireMap2"
-            :updateTime="detailRow.updateTime"
+            :updateTime="updateTime"
             :tempTimes="tempTimes"
             :tireTemperature1="detailRow.tireTemperature1"
             :tireTemperature2="detailRow.tireTemperature2"
@@ -37,7 +37,7 @@
             :pressureData2="detailRow.pressureData2"
             :tirePressMap1="detailRow.tirePressMap1"
             :tirePressMap2="detailRow.tirePressMap2"
-            :updateTime="detailRow.updateTime"
+            :updateTime="updateTime"
             :pressureTimes="detailRow.pressureTimes"
             :tirePress1="detailRow.tirePress1"
             :tirePress2="detailRow.tirePress2"
@@ -208,6 +208,19 @@ export default {
     this.initData()
   },
   methods: {
+    // 格式化日期为指定格式的函数
+    formatDateToStandard(date) {
+      // eslint-disable-next-line
+      const d = new Date(date)
+      const year = d.getFullYear()
+      const month = String(d.getMonth() + 1).padStart(2, '0')
+      const day = String(d.getDate()).padStart(2, '0')
+      const hours = String(d.getHours()).padStart(2, '0')
+      const minutes = String(d.getMinutes()).padStart(2, '0')
+      const seconds = String(d.getSeconds()).padStart(2, '0')
+
+      return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
+    },
     // 生成时间点数组的函数（只保留小时和分钟）
     generateTimePoints(startTime, hoursInterval, pointsCount) {
       // eslint-disable-next-line
@@ -294,7 +307,7 @@ export default {
           city: '合肥-温州',
           tireData1: { temperature: 70, measuredTemp: 70 },
           tireData2: { temperature: 65, measuredTemp: 65 },
-          updateTime: '2025-08-09 12:01',
+          updateTime: '',
           tireTemperature1: [50, 45, 40, 38, 60],
           tireTemperature2: [55, 42, 36, 41, 66],
           pressureData1: { press: 820, measuredPress: 850 },
@@ -318,7 +331,7 @@ export default {
           city: '潍坊-无锡',
           tireData1: { temperature: 75, measuredTemp: 77 },
           tireData2: { temperature: 70, measuredTemp: 76 },
-          updateTime: '2025-08-09 12:01',
+          updateTime: '',
           tireTemperature1: [52, 44, 38, 40, 62],
           tireTemperature2: [58, 46, 36, 39, 64],
           pressureData1: { press: 830, measuredPress: 860 },
@@ -342,7 +355,7 @@ export default {
           city: '合肥-上饶',
           tireData1: { temperature: 70, measuredTemp: 73 },
           tireData2: { temperature: 65, measuredTemp: 69 },
-          updateTime: '2025-08-09 12:01',
+          updateTime: '',
           tireTemperature1: [55, 42, 36, 39, 63],
           tireTemperature2: [50, 44, 38, 41, 66],
           pressureData1: { press: 840, measuredPress: 870 },
@@ -366,7 +379,7 @@ export default {
           city: '潍坊-太原',
           tireData1: { temperature: 75, measuredTemp: 75 },
           tireData2: { temperature: 70, measuredTemp: 73 },
-          updateTime: '2025-08-09 12:01',
+          updateTime: '',
           tireTemperature1: [58, 46, 36, 42, 64],
           tireTemperature2: [52, 40, 38, 44, 62],
           pressureData1: { press: 810, measuredPress: 840 },
@@ -390,7 +403,7 @@ export default {
           city: '潍坊-郑州港',
           tireData1: { temperature: 75, measuredTemp: 74 },
           tireData2: { temperature: 70, measuredTemp: 72 },
-          updateTime: '2025-08-09 12:01',
+          updateTime: '',
           tireTemperature1: [50, 45, 38, 40, 60],
           tireTemperature2: [55, 42, 36, 39, 66],
           pressureData1: { press: 870, measuredPress: 890 },
@@ -494,6 +507,18 @@ export default {
         } else {
           this.detailRow.date = new Date().toLocaleString()
         }
+        // 更新时间
+        if (res.arriveActualTime) {
+          // 如果有到达时间，updateTime = 到达时间 + 5分钟
+          // eslint-disable-next-line
+          const arriveTime = res.arriveActualTime + 5 * 60 * 1000
+          this.updateTime = this.formatDateToStandard(arriveTime)
+        } else if (res.departActualTime) {
+          // 如果没有到达时间，updateTime = 发车时间 + 12小时 + 5分钟
+          const departTime = res.departActualTime + 12 * 60 * 60 * 1000 + 5 * 60 * 1000
+          this.updateTime = this.formatDateToStandard(departTime)
+        }
+        console.debug('111 updateTime:', this.updateTime)
         // 车牌号
         this.detailRow.plateNumber = res.truckPlateNumber || '未知车牌'
         this.detailRow.plateNumber2 = res.containerPlateNumber[0] || '未知车牌'
@@ -511,31 +536,19 @@ export default {
           this.detailRow.pressureTimes = this.generateTimePoints(res.departActualTime, 3, 5)
         }
         console.debug('111 pressureTimes:', this.detailRow.pressureTimes)
-        // 格式化日期为指定格式的函数
-        const formatDateToStandard = date => {
-          // eslint-disable-next-line
-          const d = new Date(date)
-          const year = d.getFullYear()
-          const month = String(d.getMonth() + 1).padStart(2, '0')
-          const day = String(d.getDate()).padStart(2, '0')
-          const hours = String(d.getHours()).padStart(2, '0')
-          const minutes = String(d.getMinutes()).padStart(2, '0')
-          const seconds = String(d.getSeconds()).padStart(2, '0')
 
-          return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
-        }
         // 速度的时间
         if (res.overSpeedDetectTime) {
           this.initSpeedData(
             res.truckPlateNumber,
-            formatDateToStandard(res.overSpeedDetectTime),
-            formatDateToStandard(res.overSpeedDetectTime + 5 * 60 * 1000)
+            this.formatDateToStandard(res.overSpeedDetectTime),
+            this.formatDateToStandard(res.overSpeedDetectTime + 5 * 60 * 1000)
           )
         } else {
           this.initSpeedData(
             res.truckPlateNumber,
-            formatDateToStandard(res.departActualTime),
-            formatDateToStandard(res.departActualTime + 5 * 60 * 1000)
+            this.formatDateToStandard(res.departActualTime),
+            this.formatDateToStandard(res.departActualTime + 5 * 60 * 1000)
           )
         }
       })

@@ -208,6 +208,20 @@ export default {
         }
       },
       deep: true // 深度监听数组变化
+    },
+    // 监听updateTimes变化
+    updateTime: {
+      handler(newVal, oldVal) {
+        // 确保数据有效且图表已初始化
+        console.debug('updateTimes changed:', newVal, oldVal)
+        console.debug('updateTimes length:', newVal?.length)
+        if (newVal && newVal.length > 0) {
+          this.$nextTick(() => {
+            this.updateChart1()
+            this.updateChart2()
+          })
+        }
+      }
     }
   },
   mounted() {
@@ -241,13 +255,68 @@ export default {
     updateChart1() {
       if (this.chart1 && this.tempTimes.length > 0) {
         const option = {
+          title: {
+            text: '12小时胎温变化曲线',
+            subtext: `更新时间：${this.updateTime}`,
+            subtextStyle: {
+              fontSize: 14,
+              color: '#666'
+            }
+          },
+          tooltip: {
+            trigger: 'axis'
+          },
+          legend: {
+            bottom: 0,
+            left: 'center',
+            data: ['胎温', '胎压']
+          },
           xAxis: {
+            type: 'category',
+            boundaryGap: false,
             data: this.tempTimes
           },
+          yAxis: [
+            {
+              name: '胎温℃',
+              type: 'value',
+              position: 'left',
+              axisLabel: {
+                formatter: '{value}'
+              }
+            }
+            // {
+            //   name: '胎压kPa',
+            //   type: 'value',
+            //   position: 'right',
+            //   axisLabel: {
+            //     formatter: '{value}'
+            //   }
+            // }
+          ],
           series: [
             {
-              data: this.tireTemperature1
+              name: '胎温',
+              type: 'line',
+              yAxisIndex: 0,
+              stack: '总量',
+              data: this.tireTemperature1,
+              smooth: true,
+              itemStyle: {
+                color: '#f00'
+              }
             }
+            // {
+            //   name: '胎压',
+            //   type: 'line',
+            //   yAxisIndex: 1,
+            //   stack: '总量',
+            //   data: [800, 500, 470, 470, 1000],
+            //   smooth: true,
+            //   itemStyle: {
+            //     color: '#00f'
+            //   }
+            // }
           ]
         }
         this.chart1.setOption(option)
@@ -260,13 +329,68 @@ export default {
     updateChart2() {
       if (this.chart2 && this.tempTimes.length > 0) {
         const option = {
+          title: {
+            text: '12小时胎温变化曲线',
+            subtext: `更新时间：${this.updateTime}`,
+            subtextStyle: {
+              fontSize: 14,
+              color: '#666'
+            }
+          },
+          tooltip: {
+            trigger: 'axis'
+          },
+          legend: {
+            bottom: 0,
+            left: 'center',
+            data: ['胎温', '胎压']
+          },
           xAxis: {
+            type: 'category',
+            boundaryGap: false,
             data: this.tempTimes
           },
+          yAxis: [
+            {
+              name: '胎温℃',
+              type: 'value',
+              position: 'left',
+              axisLabel: {
+                formatter: '{value}'
+              }
+            }
+            // {
+            //   name: '胎压kPa',
+            //   type: 'value',
+            //   position: 'right',
+            //   axisLabel: {
+            //     formatter: '{value}'
+            //   }
+            // }
+          ],
           series: [
             {
-              data: this.tireTemperature2
+              name: '胎温',
+              type: 'line',
+              yAxisIndex: 0,
+              stack: '总量',
+              data: this.tireTemperature2,
+              smooth: true,
+              itemStyle: {
+                color: '#f00'
+              }
             }
+            // {
+            //   name: '胎压',
+            //   type: 'line',
+            //   yAxisIndex: 1,
+            //   stack: '总量',
+            //   data: [800, 500, 470, 470, 1000],
+            //   smooth: true,
+            //   itemStyle: {
+            //     color: '#00f'
+            //   }
+            // }
           ]
         }
         this.chart2.setOption(option)
