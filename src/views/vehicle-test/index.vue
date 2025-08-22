@@ -399,7 +399,7 @@ export default {
       fetchPlanData({ planCodes: id }).then(res => {
         console.debug('计划数据', res)
         // 覆盖模拟的数据
-        this.detailRow.city = res.lineName
+        this.detailRow.city = res.lineName || '合肥-上海'
         this.detailRow.distance = res.distance
         this.detailRow.timeCost = this.formatMinutesToHoursAndMinutes(res.timeCost)
         // header的时间
