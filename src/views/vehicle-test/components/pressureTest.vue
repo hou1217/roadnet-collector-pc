@@ -496,7 +496,7 @@ export default {
   border-radius: 10px;
   height: 20px;
   overflow: hidden;
-  position: relative;
+  // position: relative;
 }
 
 .gauge-fill {
@@ -517,6 +517,18 @@ export default {
   top: -30px;
   transform: translateX(-50%);
   white-space: nowrap;
+  &::after {
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid #303133;
+    bottom: -4px;
+    content: '';
+    height: 0;
+    left: 50%;
+    position: absolute;
+    transform: translateX(-50%);
+    width: 0;
+  }
 }
 
 .threshold-line {
