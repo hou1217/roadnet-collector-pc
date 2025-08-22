@@ -226,7 +226,7 @@ export default {
     },
     initSpeedData(truckNumber, startDate = '', endDate = '') {
       fetchTrackData({
-        truckNumber: '冀RA2112',
+        truckNumber,
         startDate,
         endDate
       })
