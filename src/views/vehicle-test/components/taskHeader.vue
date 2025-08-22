@@ -9,8 +9,8 @@
     <div class="tag-row">
       <z-tag type="primary" effect="plain" class="tag tag-blue">{{ city }}</z-tag>
       <z-tag type="primary" effect="plain" class="tag tag-blue">{{ date }} {{ timeType }}</z-tag>
-      <z-tag type="info" effect="plain" class="tag tag-gray">规划里程: {{ distance }}</z-tag>
-      <z-tag type="info" effect="plain" class="tag tag-gray">规划时长: {{ duration }}</z-tag>
+      <z-tag type="info" effect="plain" class="tag tag-gray">规划里程: {{ distance }}km</z-tag>
+      <z-tag type="info" effect="plain" class="tag tag-gray">规划时长: {{ timeCost }}</z-tag>
     </div>
   </div>
 </template>
@@ -28,9 +28,9 @@ export default class TaskInfoHeader extends Vue {
 
   @Prop({ default: '白天' }) timeType!: string
 
-  @Prop({ default: '199KM' }) distance!: string
+  @Prop({ default: '199' }) distance!: string
 
-  @Prop({ default: '2时16分' }) duration!: string
+  @Prop({ default: '2时16分' }) timeCost!: string
 
   copyTaskId() {}
 }

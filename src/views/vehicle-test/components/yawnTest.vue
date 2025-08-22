@@ -1,13 +1,13 @@
 <template>
   <div class="yawn-test">
     <z-card>
-      <div class="stat-title">浙A6Z320（车头）</div>
+      <div class="stat-title">{{ plateNumber }}（车头）</div>
       <z-tabs v-model="activeName" @tab-click="handleClick">
         <z-tab-pane label="图片资料" name="first">
           <div class="image-scroll-container">
             <div class="image-scroll-wrapper">
               <div v-for="(image, index) in images" :key="index" class="image-item">
-                <img src="@/assets/image1.png" :alt="image.name" class="scroll-image" @click="previewImage(image)" />
+                <img src="@/assets/overtime.png" :alt="image.name" class="scroll-image" @click="previewImage(image)" />
               </div>
             </div>
           </div>
@@ -16,7 +16,7 @@
           <div class="image-scroll-container">
             <div class="image-scroll-wrapper">
               <div v-for="(image, index) in images" :key="index" class="image-item">
-                <img src="@/assets/image2.png" :alt="image.name" class="scroll-image" @click="previewImage(image)" />
+                <img src="@/assets/overtime.png" :alt="image.name" class="scroll-image" @click="previewImage(image)" />
               </div>
             </div>
           </div>
@@ -29,20 +29,26 @@
 <script>
 export default {
   name: 'YawnTest',
+  props: {
+    plateNumber: {
+      type: String,
+      default: ''
+    }
+  },
   data() {
     return {
       activeName: 'first',
       images: [
         {
-          url: '@/assets/image1.png',
+          url: '@/assets/overtime.png',
           name: '打哈欠截图1'
         },
         {
-          url: '../../assets/image1.png',
+          url: '../../assets/overtime.png',
           name: '打哈欠截图2'
         },
         {
-          url: '../../assets/image1.png',
+          url: '../../assets/overtime.png',
           name: '打哈欠截图3'
         }
       ]

@@ -1,67 +1,105 @@
 <template>
-  <s-table-layout>
-    <template #form>
-      <z-form :model="formData" label-width="80px">
-        <s-form-items :form-data="formData" :configs="formConfig" :col="3" @search="queryList(true)"></s-form-items>
-      </z-form>
-    </template>
-    <template #op-btn>
-      <z-button type="primary" size="mini" @click="exportAll">导出</z-button>
-    </template>
-    <template #table>
-      <s-table
-        ref="sTable"
-        show-fixed
-        show-checkbox
-        :columns="columns"
-        :data.sync="tableData"
-        :adapter="tableAjax"
-        :page-size.sync="formData.pageSize"
-        :page-num.sync="formData.pageNum"
-        :page-sizes="[10, 20, 50, 100, 200]"
-        @selection-change="handleSelectionChange"
-      >
-        <template #default="{ row }">
-          <z-button type="text" @click="showDetail(row)">测试详情</z-button>
-        </template>
-      </s-table>
-    </template>
-    <z-drawer
-      class="detail-drawer"
-      title="我是标题"
-      :with-header="false"
-      size="70%"
-      :reconfirm="reconfirmOptions"
-      :visible.sync="drawer"
-      :direction="direction"
-      @reconfirmCancel="handleCancel"
-    >
-      <!-- Header -->
-      <TaskHeader :taskId="detailRow.taskNo" />
-      <!-- Body -->
+  <div class="task-detail-container">
+    <!-- Header -->
+    <TaskHeader
+      :taskId="detailRow.taskNo"
+      :city="detailRow.city"
+      :date="detailRow.date"
+      :timeType="detailRow.timeType"
+      :distance="detailRow.distance"
+      :timeCost="detailRow.timeCost"
+    />
+    <!-- Body -->
+    <div class="task-detail-body">
       <z-tabs v-model="activeName" @tab-click="handleClick">
-        <z-tab-pane label="胎温测试" name="first">
-          <TireTest />
+        <z-tab-pane label="胎温测试" name="1">
+          <TireTest
+            :plateNumber="detailRow.plateNumber"
+            :plateNumber2="detailRow.plateNumber2"
+            :tireData1="detailRow.tireData1"
+            :tireData2="detailRow.tireData2"
+            :tireTempMap1="detailRow.tireMap1"
+            :tireTempMap2="detailRow.tireMap2"
+            :updateTime="detailRow.updateTime"
+            :tempTimes="tempTimes"
+            :tireTemperature1="detailRow.tireTemperature1"
+            :tireTemperature2="detailRow.tireTemperature2"
+            @selectTire="selectTire"
+            @update:tireData1="val => (detailRow.tireData1 = val)"
+            @update:tireData2="val => (detailRow.tireData2 = val)"
+          />
         </z-tab-pane>
-        <z-tab-pane label="打哈欠测试" name="second">
-          <YawnTest />
+        <z-tab-pane label="胎压测试" name="2">
+          <PressureTest
+            :plateNumber="detailRow.plateNumber"
+            :plateNumber2="detailRow.plateNumber2"
+            :pressureData1="detailRow.pressureData1"
+            :pressureData2="detailRow.pressureData2"
+            :tirePressMap1="detailRow.tirePressMap1"
+            :tirePressMap2="detailRow.tirePressMap2"
+            :updateTime="detailRow.updateTime"
+            :pressureTimes="detailRow.pressureTimes"
+            :tirePress1="detailRow.tirePress1"
+            :tirePress2="detailRow.tirePress2"
+          />
         </z-tab-pane>
-        <z-tab-pane label="超速测试" name="third">
-          <OverSpeed />
+        <z-tab-pane label="疲劳测试" name="3">
+          <YawnTest :plateNumber="detailRow.plateNumber" />
         </z-tab-pane>
-        <z-tab-pane label="车道偏离测试" name="fourth">
-          <LaneDeparture />
+        <z-tab-pane label="分神测试" name="4">
+          <YawnTest :plateNumber="detailRow.plateNumber" />
+        </z-tab-pane>
+        <z-tab-pane label="打哈欠测试" name="5">
+          <YawnTest :plateNumber="detailRow.plateNumber" />
+        </z-tab-pane>
+        <z-tab-pane label="抽烟测试" name="6">
+          <YawnTest :plateNumber="detailRow.plateNumber" />
+        </z-tab-pane>
+        <z-tab-pane label="超速测试" name="7">
+          <OverSpeed
+            :plateNumber="detailRow.plateNumber"
+            :overSpeedCount="detailRow.overSpeedCount"
+            :warnCount="detailRow.warnCount"
+            :backData="detailRow.backData"
+          />
+        </z-tab-pane>
+        <z-tab-pane label="车道偏离测试" name="8">
+          <LaneDeparture
+            :plateNumber="detailRow.plateNumber"
+            :deviates="detailRow.deviates"
+            :processCount="detailRow.processCount"
+            :resultCount="detailRow.resultCount"
+          />
+        </z-tab-pane>
+        <z-tab-pane label="长久闭眼测试" name="9">
+          <YawnTest :plateNumber="detailRow.plateNumber" />
+        </z-tab-pane>
+        <z-tab-pane label="频繁眨眼测试" name="10">
+          <YawnTest :plateNumber="detailRow.plateNumber" />
+        </z-tab-pane>
+        <z-tab-pane label="上下看测试" name="11">
+          <YawnTest :plateNumber="detailRow.plateNumber" />
+        </z-tab-pane>
+        <z-tab-pane label="左右看测试" name="12">
+          <YawnTest :plateNumber="detailRow.plateNumber" />
         </z-tab-pane>
       </z-tabs>
-      <!-- Footer -->
-      <TaskFooter />
-    </z-drawer>
-  </s-table-layout>
+    </div>
+    <!-- Footer -->
+    <TaskFooter
+      :coverScore="detailRow.coverScore"
+      :efficiencyScore="detailRow.efficiencyScore"
+      :validScore="detailRow.validScore"
+    />
+  </div>
 </template>
 <script>
+import { getQueryParam } from '@/utils'
+import { fetchPlanData, fetchTrackData } from '@/api/car'
 import Config from './config'
 import TaskHeader from './components/taskHeader'
 import TireTest from './components/tireTest'
+import PressureTest from './components/pressureTest'
 import YawnTest from './components/yawnTest'
 import TaskFooter from './components/taskFooter'
 import OverSpeed from './components/overSpeed'
@@ -69,15 +107,16 @@ import LaneDeparture from './components/laneDeparture'
 
 export default {
   name: 'VehicleTest',
-  components: { TaskHeader, TireTest, YawnTest, TaskFooter, OverSpeed, LaneDeparture },
+  components: { TaskHeader, TireTest, PressureTest, YawnTest, TaskFooter, OverSpeed, LaneDeparture },
   data() {
     return {
       detailRow: {},
+      tempTimes: [],
       defaultEditList: [],
       tableData: [],
       selectionData: [],
       locationList: [],
-      activeName: 'first',
+      activeName: '1',
       currentRow: {},
       columns: Config.columns,
       formData: {
@@ -103,6 +142,20 @@ export default {
       direction: 'rtl',
       reconfirmOptions: {
         title: '是否确认关闭弹窗？'
+      },
+      // 胎温数据
+      tireData: {
+        '1轴左': { temperature: 70, measuredTemp: 72 },
+        '1轴右': { temperature: 70, measuredTemp: 72 },
+        '2轴左外': { temperature: 70, measuredTemp: 72 },
+        '2轴左内': { temperature: 70, measuredTemp: 72 },
+        '2轴右内': { temperature: 70, measuredTemp: 72 },
+        '2轴右外': { temperature: 70, measuredTemp: 72 },
+        挂1轴左内: { temperature: 70, measuredTemp: 72 },
+        挂1轴右内: { temperature: 70, measuredTemp: 72 },
+        挂2轴左内: { temperature: 70, measuredTemp: 72 },
+        挂2轴右内: { temperature: 70, measuredTemp: 72 },
+        挂备胎: { temperature: 70, measuredTemp: 72 }
       }
     }
   },
@@ -151,178 +204,363 @@ export default {
       ]
     }
   },
-  mounted() {
-    this.queryList(true)
+  created() {
+    this.initData()
   },
   methods: {
-    handleClick(tab, event) {
-      console.log(tab, event)
-    },
-    handleCancel() {
-      console.log('二次取消')
-      this.drawer = false
-    },
+    // 生成时间点数组的函数（只保留小时和分钟）
+    generateTimePoints(startTime, hoursInterval, pointsCount) {
+      // eslint-disable-next-line
+      const start = new Date(startTime)
+      const timePoints = []
 
-    showDetail(row) {
-      this.drawer = true
-      this.detailRow = row
-    },
+      for (let i = 0; i < pointsCount; i++) {
+        const timePoint = new Date(start.getTime() + i * hoursInterval * 60 * 60 * 1000)
+        // 格式化时间只保留小时和分钟
+        const hours = String(timePoint.getHours()).padStart(2, '0')
+        const minutes = String(timePoint.getMinutes()).padStart(2, '0')
+        timePoints.push(`${hours}:${minutes}`)
+      }
+      console.debug('Generated time points:', timePoints)
 
-    changeCurrentRow(row) {
-      this.currentRow = row
+      return timePoints
     },
-
-    async queryParkDataLink() {
-      const data = await queryParkDataLink({
-        centerNo: this.formData.scopeCodeData.centerNo || ''
+    initSpeedData(truckNumber, startDate = '', endDate = '') {
+      fetchTrackData({
+        truckNumber,
+        startDate,
+        endDate
       })
-      this.locationList = data.map(item => {
-        const sub = item.sub.filter(i => i.areaType === 20)
-        return {
-          ...item,
-          sub
+        .then(res => {
+          // 处理获取到的速度数据
+          console.debug('Speed data fetched:', res)
+          // 超速次数
+          if (res.overSpeedCount) {
+            this.detailRow.overSpeedCount = res.overSpeedCount
+          }
+          // 预警次数
+          if (res.warnCount) {
+            this.detailRow.warnCount = res.warnCount
+          }
+          // 速度数据
+          const speeds = res.speeds || []
+          // 时间转换函数：将时间字符串转换为 mm:ss 格式
+          const formatToMinutesSeconds = timeStr => {
+            if (!timeStr) return '00:00'
+            // eslint-disable-next-line
+            const date = new Date(timeStr)
+            const minutes = String(date.getMinutes()).padStart(2, '0')
+            const seconds = String(date.getSeconds()).padStart(2, '0')
+            return `${minutes}:${seconds}`
+          }
+          const gpsDates = (res.gpsDates || []).map(formatToMinutesSeconds)
+          if (gpsDates.length > 0) {
+            this.detailRow.backData.gpsDates = gpsDates
+          }
+          if (speeds.length > 0) {
+            this.detailRow.backData.speeds = speeds
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching speed data:', error)
+        })
+    },
+    formatMinutesToHoursAndMinutes(minutes) {
+      if (!minutes || minutes <= 0) {
+        return '0时0分'
+      }
+      const hours = Math.floor(minutes / 60)
+      const remainingMinutes = minutes % 60
+
+      if (hours > 0 && remainingMinutes > 0) {
+        return `${hours}时${remainingMinutes}分`
+      }
+      if (hours > 0) {
+        return `${hours}时`
+      }
+      return `${remainingMinutes}分`
+    },
+
+    initData() {
+      const idParam = getQueryParam('id')
+      // eslint-disable-next-line
+      const id = isNaN(Number(idParam)) || !idParam ? '5241230084648002' : idParam
+      console.debug('id', id)
+      // 取倒数第六个和倒数第五个数字
+      const num = id.substring(id.length - 6, id.length - 4)
+      console.debug('num', num)
+      const mapData = {
+        '64': {
+          city: '合肥-温州',
+          tireData1: { temperature: 70, measuredTemp: 70 },
+          tireData2: { temperature: 65, measuredTemp: 65 },
+          updateTime: '2025-08-09 12:01',
+          tireTemperature1: [50, 45, 40, 38, 60],
+          tireTemperature2: [55, 42, 36, 41, 66],
+          pressureData1: { press: 820, measuredPress: 850 },
+          pressureData2: { press: 800, measuredPress: 830 },
+          tirePress1: [850, 920, 880, 900, 950],
+          tirePress2: [820, 870, 890, 910, 930],
+          deviates: [45, 48, 52, 50, 55, 53, 58, 56, 54, 57], // 修改为平稳变化的值
+          processCount: 2,
+          resultCount: 2,
+          overSpeedCount: 0,
+          warnCount: 0,
+          coverScore: 5,
+          validScore: 5,
+          efficiencyScore: 5,
+          backData: {
+            gpsDates: ['00:30', '01:00', '01:30', '02:00', '02:30', '03:00', '03:30', '04:00', '04:30', '05:00'],
+            speeds: [75.86, 78.85, 77.63, 77.81, 77.38, 77.45, 79.07, 79.25, 77.63, 77.81]
+          }
+        },
+        '72': {
+          city: '潍坊-无锡',
+          tireData1: { temperature: 75, measuredTemp: 77 },
+          tireData2: { temperature: 70, measuredTemp: 76 },
+          updateTime: '2025-08-09 12:01',
+          tireTemperature1: [52, 44, 38, 40, 62],
+          tireTemperature2: [58, 46, 36, 39, 64],
+          pressureData1: { press: 830, measuredPress: 860 },
+          pressureData2: { press: 850, measuredPress: 880 },
+          tirePress1: [880, 900, 920, 940, 960],
+          tirePress2: [830, 850, 870, 890, 910],
+          deviates: [50, 52, 48, 54, 51, 56, 53, 58, 55, 57], // 修改为平稳变化的值
+          processCount: 1,
+          resultCount: 1,
+          overSpeedCount: 1,
+          warnCount: 1,
+          coverScore: 5,
+          validScore: 5,
+          efficiencyScore: 5,
+          backData: {
+            gpsDates: ['00:30', '01:00', '01:30', '02:00', '02:30', '03:00', '03:30', '04:00', '04:30', '05:00'],
+            speeds: [70.86, 72.85, 71.63, 75.81, 76.38, 77.45, 81.07, 73.25, 71.63, 71.81]
+          }
+        },
+        '23': {
+          city: '合肥-上饶',
+          tireData1: { temperature: 70, measuredTemp: 73 },
+          tireData2: { temperature: 65, measuredTemp: 69 },
+          updateTime: '2025-08-09 12:01',
+          tireTemperature1: [55, 42, 36, 39, 63],
+          tireTemperature2: [50, 44, 38, 41, 66],
+          pressureData1: { press: 840, measuredPress: 870 },
+          pressureData2: { press: 820, measuredPress: 850 },
+          tirePress1: [860, 880, 900, 920, 940],
+          tirePress2: [840, 860, 880, 900, 920],
+          deviates: [55, 53, 57, 54, 59, 56, 60, 58, 55, 57], // 修改为平稳变化的值
+          processCount: 2,
+          resultCount: 2,
+          overSpeedCount: 0,
+          warnCount: 0,
+          coverScore: 5,
+          validScore: 5,
+          efficiencyScore: 5,
+          backData: {
+            gpsDates: ['00:30', '01:00', '01:30', '02:00', '02:30', '03:00', '03:30', '04:00', '04:30', '05:00'],
+            speeds: [70.86, 72.85, 71.63, 71.81, 71.38, 71.45, 73.07, 73.25, 71.63, 71.81]
+          }
+        },
+        '62': {
+          city: '潍坊-太原',
+          tireData1: { temperature: 75, measuredTemp: 75 },
+          tireData2: { temperature: 70, measuredTemp: 73 },
+          updateTime: '2025-08-09 12:01',
+          tireTemperature1: [58, 46, 36, 42, 64],
+          tireTemperature2: [52, 40, 38, 44, 62],
+          pressureData1: { press: 810, measuredPress: 840 },
+          pressureData2: { press: 860, measuredPress: 890 },
+          tirePress1: [870, 890, 910, 930, 950],
+          tirePress2: [820, 840, 860, 880, 900],
+          deviates: [40, 42, 38, 44, 41, 46, 43, 48, 45, 47], // 修改为平稳变化的值
+          processCount: 2,
+          resultCount: 2,
+          overSpeedCount: 0,
+          warnCount: 0,
+          coverScore: 5,
+          validScore: 5,
+          efficiencyScore: 5,
+          backData: {
+            gpsDates: ['00:30', '01:00', '01:30', '02:00', '02:30', '03:00', '03:30', '04:00', '04:30', '05:00'],
+            speeds: [75.86, 77.85, 76.63, 76.81, 76.38, 76.45, 78.07, 78.25, 76.63, 76.81]
+          }
+        },
+        '04': {
+          city: '潍坊-郑州港',
+          tireData1: { temperature: 75, measuredTemp: 74 },
+          tireData2: { temperature: 70, measuredTemp: 72 },
+          updateTime: '2025-08-09 12:01',
+          tireTemperature1: [50, 45, 38, 40, 60],
+          tireTemperature2: [55, 42, 36, 39, 66],
+          pressureData1: { press: 870, measuredPress: 890 },
+          pressureData2: { press: 850, measuredPress: 880 },
+          tirePress1: [850, 870, 890, 910, 930],
+          tirePress2: [830, 850, 870, 890, 910],
+          deviates: [60, 58, 62, 59, 64, 61, 66, 63, 65, 62], // 修改为平稳变化的值
+          processCount: 2,
+          resultCount: 2,
+          overSpeedCount: 0,
+          warnCount: 0,
+          coverScore: 5,
+          validScore: 5,
+          efficiencyScore: 5,
+          backData: {
+            gpsDates: ['00:30', '01:00', '01:30', '02:00', '02:30', '03:00', '03:30', '04:00', '04:30', '05:00'],
+            speeds: [70.86, 72.85, 71.63, 71.81, 71.38, 71.45, 73.07, 73.25, 71.63, 71.81]
+          }
+        }
+      }
+      // 默认使用64的配置
+      this.detailRow = mapData['64']
+      this.tempTimes = this.generateTimePoints('2025-08-09 12:00', 3, 5)
+      if (num) {
+        this.detailRow = mapData[num]
+      }
+      // 根据 id 构造不同的轮胎温度映射，传给子组件
+      const commonMap1 = {
+        '1轴左': { temperature: 70, measuredTemp: 72 },
+        '1轴右': { temperature: 69, measuredTemp: 70 },
+        '2轴左外': { temperature: 66, measuredTemp: 67 },
+        '2轴左内': { temperature: 68, measuredTemp: 69 },
+        '2轴右内': { temperature: 71, measuredTemp: 72 },
+        '2轴右外': { temperature: 65, measuredTemp: 66 }
+      }
+      const commonMap2 = {
+        挂1轴左内: { temperature: 65, measuredTemp: 66 },
+        挂1轴右内: { temperature: 64, measuredTemp: 65 },
+        挂2轴左内: { temperature: 67, measuredTemp: 68 },
+        挂2轴右内: { temperature: 69, measuredTemp: 70 },
+        挂备胎: { temperature: 60, measuredTemp: 61 }
+      }
+      const commonPressMap1 = {
+        '1轴左': { press: 840, measuredPress: 870 },
+        '1轴右': { press: 820, measuredPress: 850 },
+        '2轴左外': { press: 830, measuredPress: 860 },
+        '2轴左内': { press: 840, measuredPress: 870 },
+        '2轴右内': { press: 860, measuredPress: 890 }
+      }
+      const commonPressMap2 = {
+        挂1轴左内: { press: 800, measuredPress: 830 },
+        挂1轴右内: { press: 810, measuredPress: 840 },
+        挂2轴左内: { press: 820, measuredPress: 850 },
+        挂2轴右内: { press: 830, measuredPress: 860 },
+        挂备胎: { press: 780, measuredPress: 800 }
+      }
+      // 依据 num 做出一些差异
+      if (num === '72') {
+        this.detailRow.tireMap1 = { ...commonMap1, '1轴左': { temperature: 75, measuredTemp: 77 } }
+        this.detailRow.tireMap2 = { ...commonMap2, 挂1轴左内: { temperature: 70, measuredTemp: 72 } }
+        this.detailRow.tirePressMap1 = { ...commonPressMap1, '1轴左': { press: 830, measuredPress: 860 } }
+        this.detailRow.tirePressMap2 = { ...commonPressMap2, 挂1轴左内: { press: 810, measuredPress: 840 } }
+      } else if (num === '23') {
+        this.detailRow.tireMap1 = { ...commonMap1, '2轴右内': { temperature: 73, measuredTemp: 74 } }
+        this.detailRow.tireMap2 = { ...commonMap2, 挂2轴右内: { temperature: 71, measuredTemp: 73 } }
+        this.detailRow.tirePressMap1 = { ...commonPressMap1, '2轴右内': { press: 820, measuredPress: 850 } }
+        this.detailRow.tirePressMap2 = { ...commonPressMap2, 挂2轴右内: { press: 810, measuredPress: 840 } }
+      } else if (num === '62') {
+        this.detailRow.tireMap1 = { ...commonMap1, '2轴右内': { temperature: 75, measuredTemp: 76 } }
+        this.detailRow.tireMap2 = { ...commonMap2, 挂2轴右内: { temperature: 73, measuredTemp: 74 } }
+        this.detailRow.tirePressMap1 = { ...commonPressMap1, '2轴右内': { press: 830, measuredPress: 860 } }
+        this.detailRow.tirePressMap2 = { ...commonPressMap2, 挂2轴右内: { press: 820, measuredPress: 850 } }
+      } else if (num === '04') {
+        this.detailRow.tireMap1 = { ...commonMap1, '2轴右内': { temperature: 72, measuredTemp: 73 } }
+        this.detailRow.tireMap2 = { ...commonMap2, 挂2轴右内: { temperature: 70, measuredTemp: 71 } }
+        this.detailRow.tirePressMap1 = { ...commonPressMap1, '2轴右内': { press: 810, measuredPress: 840 } }
+        this.detailRow.tirePressMap2 = { ...commonPressMap2, 挂2轴右内: { press: 800, measuredPress: 830 } }
+      } else {
+        this.detailRow.tireMap1 = commonMap1
+        this.detailRow.tireMap2 = commonMap2
+        this.detailRow.tirePressMap1 = commonPressMap1
+        this.detailRow.tirePressMap2 = commonPressMap2
+      }
+      this.detailRow.taskNo = id
+      fetchPlanData({ planCodes: id }).then(res => {
+        console.debug('计划数据', res)
+        // 覆盖模拟的数据
+        this.detailRow.city = res.lineName || '合肥-上海'
+        this.detailRow.distance = res.distance
+        this.detailRow.timeCost = this.formatMinutesToHoursAndMinutes(res.timeCost)
+        // header的时间
+        if (res.departActualTime) {
+          const time = res.departActualTime
+          // eslint-disable-next-line
+          this.detailRow.date = new Date(time).toLocaleString()
+          // eslint-disable-next-line
+          const departTime = new Date(time)
+          const hour = departTime.getHours()
+          // 根据出发时间判断是白天还是晚上
+          this.detailRow.timeType = hour >= 6 && hour < 18 ? '白天' : '晚上'
+        } else {
+          this.detailRow.date = new Date().toLocaleString()
+        }
+        // 车牌号
+        this.detailRow.plateNumber = res.truckPlateNumber || '未知车牌'
+        this.detailRow.plateNumber2 = res.containerPlateNumber[0] || '未知车牌'
+        // 胎温的时间
+        if (res.tyreTemperatureDetectTime) {
+          this.tempTimes = this.generateTimePoints(res.tyreTemperatureDetectTime, 3, 5)
+        } else {
+          this.tempTimes = this.generateTimePoints(res.departActualTime, 3, 5)
+        }
+        console.debug('111 tempTimes:', this.tempTimes)
+        // 胎压的时间
+        if (res.tyrePressureDetectTime) {
+          this.detailRow.pressureTimes = this.generateTimePoints(res.tyrePressureDetectTime, 3, 5)
+        } else {
+          this.detailRow.pressureTimes = this.generateTimePoints(res.departActualTime, 3, 5)
+        }
+        console.debug('111 pressureTimes:', this.detailRow.pressureTimes)
+        // 格式化日期为指定格式的函数
+        const formatDateToStandard = date => {
+          // eslint-disable-next-line
+          const d = new Date(date)
+          const year = d.getFullYear()
+          const month = String(d.getMonth() + 1).padStart(2, '0')
+          const day = String(d.getDate()).padStart(2, '0')
+          const hours = String(d.getHours()).padStart(2, '0')
+          const minutes = String(d.getMinutes()).padStart(2, '0')
+          const seconds = String(d.getSeconds()).padStart(2, '0')
+
+          return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
+        }
+        // 速度的时间
+        if (res.overSpeedDetectTime) {
+          this.initSpeedData(
+            res.truckPlateNumber,
+            formatDateToStandard(res.overSpeedDetectTime),
+            formatDateToStandard(res.overSpeedDetectTime + 5 * 60 * 1000)
+          )
+        } else {
+          this.initSpeedData(
+            res.truckPlateNumber,
+            formatDateToStandard(res.departActualTime),
+            formatDateToStandard(res.departActualTime + 5 * 60 * 1000)
+          )
         }
       })
     },
-    queryList(isReset) {
-      this.$refs.sTable.fetchData(isReset)
+    handleClick(tab, event) {
+      console.log(tab, event)
     },
-    async tableAjax() {
-      const data = await new Promise(resolve => {
-        setTimeout(() => {
-          resolve([
-            {
-              taskNo: '3241202195270510',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270511',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270512',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270513',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270514',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270515',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270516',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270517',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270518',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            },
-            {
-              taskNo: '3241202195270519',
-              routeName: '上海-北京',
-              status: '已完成',
-              startTime: '2025-08-13 13:12:34',
-              endTime: '2025-08-13 13:12:34',
-              origin: '上海转运中心',
-              destination: '北京转运中心',
-              prop1: '2个/900公里',
-              prop2: '侯帅/张松'
-            }
-          ])
-        }, 500)
-      })
-      return {
-        rows: data,
-        total: 10
+    selectTire(payload) {
+      // payload: { position: 'head'|'trailer', tire: string, temperature, measuredTemp }
+      console.debug('选中的轮胎数据：', payload)
+      if (!payload) return
+      const { position, temperature, measuredTemp } = payload
+      if (position === 'head') {
+        this.detailRow.tireData1 = { temperature, measuredTemp }
+      } else if (position === 'trailer') {
+        this.detailRow.tireData2 = { temperature, measuredTemp }
       }
-    },
-    exportAll() {
-      exportAllNodePosition().then(res => {
-        this.$message.success(res)
-      })
-    },
-    handleSelectionChange(val) {
-      this.selectionData = val
-      console.log(val)
     }
   }
 }
 </script>
 <style scoped lang="scss">
-.detail-drawer {
+.task-detail-container {
+  height: 100%;
+  overflow-y: auto;
   .label {
     color: #606266;
     font-size: 14px;
@@ -330,11 +568,14 @@ export default {
   .z-row {
     color: #303133;
   }
+  .task-detail-body {
+    padding: 20px;
+  }
 }
 </style>
 <!-- 公共样式 -->
-<style>
-.detail-drawer {
+<style lang="scss">
+.task-detail-container {
   .stat-title {
     color: #303133;
     font-size: 16px;

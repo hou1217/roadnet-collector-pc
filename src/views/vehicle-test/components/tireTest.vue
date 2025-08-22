@@ -2,7 +2,7 @@
   <z-row :gutter="16" class="tire-test">
     <z-col :span="12">
       <z-card shadow="hover">
-        <div class="stat-title">浙A6Z320（车头）</div>
+        <div class="stat-title">{{ plateNumber }}（车头）</div>
         <div>
           <z-button
             v-for="(tire, index) in tireList1"
@@ -22,9 +22,9 @@
           <!-- 温度计 -->
           <div class="temperature-gauge">
             <div class="gauge-background">
-              <div class="gauge-fill" :style="{ width: getTemperaturePercentage(tireData1.temperature) + '%' }"></div>
-              <div class="temperature-label" :style="{ left: getTemperaturePercentage(tireData1.temperature) + '%' }">
-                {{ tireData1.temperature }}
+              <div class="gauge-fill" :style="{ width: getTemperaturePercentage(tireState1.temperature) + '%' }"></div>
+              <div class="temperature-label" :style="{ left: getTemperaturePercentage(tireState1.temperature) + '%' }">
+                {{ tireState1.temperature }}
               </div>
             </div>
 
@@ -49,7 +49,7 @@
           <!-- 实测温度显示 -->
           <div class="measured-temperature">
             <span class="label">司机实测胎温:</span>
-            <span class="value">{{ tireData1.measuredTemp }}</span>
+            <span class="value">{{ tireState1.measuredTemp }}</span>
             <span class="unit">°C</span>
           </div>
           <div ref="lineChart1" class="line-chart"></div>
@@ -58,7 +58,7 @@
     </z-col>
     <z-col :span="12">
       <z-card shadow="hover">
-        <div class="stat-title">浙AFH83挂（甩挂）</div>
+        <div class="stat-title">{{ plateNumber2 }}（甩挂）</div>
         <div>
           <z-button
             v-for="(tire, index) in tireList2"
@@ -78,9 +78,9 @@
           <!-- 温度计 -->
           <div class="temperature-gauge">
             <div class="gauge-background">
-              <div class="gauge-fill" :style="{ width: getTemperaturePercentage(tireData2.temperature) + '%' }"></div>
-              <div class="temperature-label" :style="{ left: getTemperaturePercentage(tireData2.temperature) + '%' }">
-                {{ tireData2.temperature }}
+              <div class="gauge-fill" :style="{ width: getTemperaturePercentage(tireState2.temperature) + '%' }"></div>
+              <div class="temperature-label" :style="{ left: getTemperaturePercentage(tireState2.temperature) + '%' }">
+                {{ tireState2.temperature }}
               </div>
             </div>
 
@@ -105,7 +105,7 @@
           <!-- 实测温度显示 -->
           <div class="measured-temperature">
             <span class="label">司机实测胎温:</span>
-            <span class="value">{{ tireData2.measuredTemp }}</span>
+            <span class="value">{{ tireState2.measuredTemp }}</span>
             <span class="unit">°C</span>
           </div>
           <div ref="lineChart2" class="line-chart"></div>
@@ -119,6 +119,50 @@ import * as echarts from 'echarts/dist/echarts.min.js'
 
 export default {
   name: 'TireTest',
+  props: {
+    // 车牌号
+    plateNumber: {
+      type: String,
+      default: ''
+    },
+    plateNumber2: {
+      type: String,
+      default: ''
+    },
+    tireData1: {
+      type: Object,
+      default: () => ({ temperature: 70, measuredTemp: 72 })
+    },
+    tireData2: {
+      type: Object,
+      default: () => ({ temperature: 65, measuredTemp: 68 })
+    },
+    // 父组件可传入每个轮位对应的温度映射（可选）
+    tireTempMap1: {
+      type: Object,
+      default: null
+    },
+    tireTempMap2: {
+      type: Object,
+      default: null
+    },
+    updateTime: {
+      type: String,
+      default: () => '2025-08-09 12:01'
+    },
+    tempTimes: {
+      type: Array,
+      default: () => []
+    },
+    tireTemperature1: {
+      type: Array,
+      default: () => [50, 35, 30, 30, 60]
+    },
+    tireTemperature2: {
+      type: Array,
+      default: () => [50, 35, 30, 30, 60]
+    }
+  },
   data() {
     return {
       activeTire1: '1轴左',
@@ -127,24 +171,61 @@ export default {
       tireList2: ['挂1轴左内', '挂1轴右内', '挂2轴左内', '挂2轴右内', '挂备胎'],
       chart1: null,
       chart2: null,
-      // 胎温数据
-      tireData1: {
-        temperature: 70,
-        measuredTemp: 72
+      // 本地胎温显示状态（与选择的轮胎联动），以父级传入的初始值为准
+      tireState1: { temperature: this.tireData1.temperature, measuredTemp: this.tireData1.measuredTemp },
+      tireState2: { temperature: this.tireData2.temperature, measuredTemp: this.tireData2.measuredTemp },
+      // 各轮胎对应的温度与实测温度映射（可被父组件传入覆盖）
+      tireMap1: this.tireTempMap1 || {
+        '1轴左': { temperature: 70, measuredTemp: 72 },
+        '1轴右': { temperature: 66, measuredTemp: 67 },
+        '2轴左外': { temperature: 62, measuredTemp: 63 },
+        '2轴左内': { temperature: 68, measuredTemp: 69 },
+        '2轴右内': { temperature: 71, measuredTemp: 73 },
+        '2轴右外': { temperature: 64, measuredTemp: 65 }
       },
-      tireData2: {
-        temperature: 65,
-        measuredTemp: 68
+      tireMap2: this.tireTempMap2 || {
+        挂1轴左内: { temperature: 65, measuredTemp: 66 },
+        挂1轴右内: { temperature: 63, measuredTemp: 64 },
+        挂2轴左内: { temperature: 67, measuredTemp: 68 },
+        挂2轴右内: { temperature: 69, measuredTemp: 70 },
+        挂备胎: { temperature: 60, measuredTemp: 61 }
       }
+      // 胎温数据
+    }
+  },
+  watch: {
+    // 监听 tempTimes 变化
+    tempTimes: {
+      handler(newVal, oldVal) {
+        // 确保数据有效且图表已初始化
+        console.debug('tempTimes changed:', newVal, oldVal)
+        console.debug('tempTimes length:', newVal?.length)
+        if (newVal && newVal.length > 0) {
+          this.$nextTick(() => {
+            this.updateChart1()
+            this.updateChart2()
+          })
+        }
+      },
+      deep: true // 深度监听数组变化
     }
   },
   mounted() {
+    console.debug('tempTimes:', this.tempTimes)
     this.$nextTick(() => {
-      this.initLineChart1()
-      this.initLineChart2()
+      if (this.tempTimes && this.tempTimes.length > 0) {
+        this.initLineChart1()
+        this.initLineChart2()
+        // eslint-disable-next-line
+        window.addEventListener('resize', this.handleResize)
+      } else {
+        console.debug('tempTimes is empty, skipping chart initialization')
+      }
     })
   },
   beforeDestroy() {
+    // eslint-disable-next-line
+    window.removeEventListener('resize', this.handleResize)
     // 销毁图表实例，防止内存泄漏
     if (this.chart1) {
       this.chart1.dispose()
@@ -156,6 +237,44 @@ export default {
     }
   },
   methods: {
+    // 更新图表1
+    updateChart1() {
+      if (this.chart1 && this.tempTimes.length > 0) {
+        const option = {
+          xAxis: {
+            data: this.tempTimes
+          },
+          series: [
+            {
+              data: this.tireTemperature1
+            }
+          ]
+        }
+        this.chart1.setOption(option)
+      } else if (this.tempTimes.length > 0) {
+        // 如果图表未初始化，则初始化
+        this.initLineChart1()
+      }
+    },
+    // 更新图表2
+    updateChart2() {
+      if (this.chart2 && this.tempTimes.length > 0) {
+        const option = {
+          xAxis: {
+            data: this.tempTimes
+          },
+          series: [
+            {
+              data: this.tireTemperature2
+            }
+          ]
+        }
+        this.chart2.setOption(option)
+      } else if (this.tempTimes.length > 0) {
+        // 如果图表未初始化，则初始化
+        this.initLineChart2()
+      }
+    },
     // 计算温度百分比位置
     getTemperaturePercentage(temperature) {
       return Math.min(Math.max((temperature / 100) * 100, 0), 100)
@@ -172,8 +291,8 @@ export default {
       this.chart1 = echarts.init(chartDom)
       const option = {
         title: {
-          text: '24小时胎温胎压变化曲线',
-          subtext: '更新时间：2025-08-09 12:01:32',
+          text: '12小时胎温变化曲线',
+          subtext: `更新时间：${this.updateTime}`,
           subtextStyle: {
             fontSize: 14,
             color: '#666'
@@ -190,7 +309,7 @@ export default {
         xAxis: {
           type: 'category',
           boundaryGap: false,
-          data: ['12:00', '18:00', '00:00', '06:00', '12:00']
+          data: this.tempTimes
         },
         yAxis: [
           {
@@ -200,15 +319,15 @@ export default {
             axisLabel: {
               formatter: '{value}'
             }
-          },
-          {
-            name: '胎压kPa',
-            type: 'value',
-            position: 'right',
-            axisLabel: {
-              formatter: '{value}'
-            }
           }
+          // {
+          //   name: '胎压kPa',
+          //   type: 'value',
+          //   position: 'right',
+          //   axisLabel: {
+          //     formatter: '{value}'
+          //   }
+          // }
         ],
         series: [
           {
@@ -216,28 +335,26 @@ export default {
             type: 'line',
             yAxisIndex: 0,
             stack: '总量',
-            data: [50, 35, 30, 30, 60],
+            data: this.tireTemperature1,
             smooth: true,
             itemStyle: {
               color: '#f00'
             }
-          },
-          {
-            name: '胎压',
-            type: 'line',
-            yAxisIndex: 1,
-            stack: '总量',
-            data: [800, 500, 470, 470, 1000],
-            smooth: true,
-            itemStyle: {
-              color: '#00f'
-            }
           }
+          // {
+          //   name: '胎压',
+          //   type: 'line',
+          //   yAxisIndex: 1,
+          //   stack: '总量',
+          //   data: [800, 500, 470, 470, 1000],
+          //   smooth: true,
+          //   itemStyle: {
+          //     color: '#00f'
+          //   }
+          // }
         ]
       }
       this.chart1.setOption(option)
-      // 监听窗口大小变化，自适应图表
-      window.addEventListener('resize', this.handleResize)
     },
     initLineChart2() {
       const chartDom = this.$refs.lineChart2
@@ -251,8 +368,8 @@ export default {
       this.chart2 = echarts.init(chartDom)
       const option = {
         title: {
-          text: '24小时胎温胎压变化曲线',
-          subtext: '更新时间：2025-08-09 12:01:32',
+          text: '12小时胎温变化曲线',
+          subtext: `更新时间：${this.updateTime}`,
           subtextStyle: {
             fontSize: 14,
             color: '#666'
@@ -269,7 +386,7 @@ export default {
         xAxis: {
           type: 'category',
           boundaryGap: false,
-          data: ['12:00', '18:00', '00:00', '06:00', '12:00']
+          data: this.tempTimes
         },
         yAxis: [
           {
@@ -279,15 +396,15 @@ export default {
             axisLabel: {
               formatter: '{value}'
             }
-          },
-          {
-            name: '胎压kPa',
-            type: 'value',
-            position: 'right',
-            axisLabel: {
-              formatter: '{value}'
-            }
           }
+          // {
+          //   name: '胎压kPa',
+          //   type: 'value',
+          //   position: 'right',
+          //   axisLabel: {
+          //     formatter: '{value}'
+          //   }
+          // }
         ],
         series: [
           {
@@ -295,28 +412,26 @@ export default {
             type: 'line',
             yAxisIndex: 0,
             stack: '总量',
-            data: [50, 35, 30, 30, 60],
+            data: this.tireTemperature2,
             smooth: true,
             itemStyle: {
               color: '#f00'
             }
-          },
-          {
-            name: '胎压',
-            type: 'line',
-            yAxisIndex: 1,
-            stack: '总量',
-            data: [800, 500, 470, 470, 1000],
-            smooth: true,
-            itemStyle: {
-              color: '#00f'
-            }
           }
+          // {
+          //   name: '胎压',
+          //   type: 'line',
+          //   yAxisIndex: 1,
+          //   stack: '总量',
+          //   data: [800, 500, 470, 470, 1000],
+          //   smooth: true,
+          //   itemStyle: {
+          //     color: '#00f'
+          //   }
+          // }
         ]
       }
       this.chart2.setOption(option)
-      // 监听窗口大小变化，自适应图表
-      window.addEventListener('resize', this.handleResize)
     },
     handleResize() {
       if (this.chart1) {
@@ -326,11 +441,29 @@ export default {
         this.chart2.resize()
       }
     },
+    // 选择车头轮胎
     setActiveTire1(tire) {
       this.activeTire1 = tire
+      // 更新车头对应的胎温与实测温度
+      const next = this.tireMap1[tire]
+      if (next) {
+        this.tireState1 = { ...this.tireState1, ...next }
+      }
+      // 同步通知父组件：选择变化与数据变化
+      this.$emit('selectTire', { position: 'head', tire, ...this.tireState1 })
+      this.$emit('update:tireData1', { ...this.tireState1 })
     },
+    // 选择挂车轮胎
     setActiveTire2(tire) {
       this.activeTire2 = tire
+      // 更新甩挂对应的胎温与实测温度
+      const next = this.tireMap2[tire]
+      if (next) {
+        this.tireState2 = { ...this.tireState2, ...next }
+      }
+      // 同步通知父组件：选择变化与数据变化
+      this.$emit('selectTire', { position: 'trailer', tire, ...this.tireState2 })
+      this.$emit('update:tireData2', { ...this.tireState2 })
     }
   }
 }
@@ -377,7 +510,7 @@ export default {
   border-radius: 10px;
   height: 20px;
   overflow: hidden;
-  position: relative;
+  // position: relative;
 }
 
 .gauge-fill {
@@ -398,6 +531,18 @@ export default {
   top: -30px;
   transform: translateX(-50%);
   white-space: nowrap;
+  &::after {
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid #303133;
+    bottom: -4px;
+    content: '';
+    height: 0;
+    left: 50%;
+    position: absolute;
+    transform: translateX(-50%);
+    width: 0;
+  }
 }
 
 .threshold-line {

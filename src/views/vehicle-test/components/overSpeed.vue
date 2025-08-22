@@ -2,35 +2,24 @@
  * @Author: houyishuai
  * @Date: 2025-08-14 22:41:33
  * @LastEditors: houyishuai
- * @LastEditTime: 2025-08-17 17:52:22
+ * @LastEditTime: 2025-08-21 16:45:27
  * @Description: 
 -->
 <template>
   <z-card class="vehicle-test-detail-card">
     <z-row :gutter="24">
-      <div class="vehicle-title">
-        浙A6Z320（车头）
-      </div>
+      <div class="vehicle-title">{{ plateNumber }}（车头）</div>
       <!-- 左侧信息区 -->
-      <z-col :span="8">
-        <VehicleInfoCard title="浙A6Z320（车头）" duration="5分钟" processCount="2次" resultCount="2次" />
+      <z-col :span="12">
+        <VehicleInfoCard duration="5" :processCount="overSpeedCount" :warnCount="warnCount" />
       </z-col>
       <!-- 右侧图表区 -->
-      <z-col :span="16">
+      <z-col :span="12">
         <!-- 图表内容 -->
         <div class="right-zone">
-          <!-- <z-row :gutter="16" style=" box-sizing: border-box;height: 214px;">
-          <z-col :span="12" style="height: 100%;"> -->
           <div class="chart-section">
-            <SpeedBandChart />
+            <SpeedLineChart :backData="backData" />
           </div>
-          <!-- </z-col>
-          <z-col :span="12" style="height: 100%;"> -->
-          <div class="chart-section">
-            <SpeedLineChart />
-          </div>
-          <!-- </z-col>
-        </z-row> -->
         </div>
       </z-col>
     </z-row>
@@ -38,7 +27,7 @@
 </template>
 
 <script lang="ts">
-import { Vue, Component } from 'vue-property-decorator'
+import { Vue, Component, Prop } from 'vue-property-decorator'
 import VehicleInfoCard from './common/vehicleInfoCard.vue'
 import SpeedBandChart from './common/speedBandChart.vue'
 import SpeedLineChart from './common/speedLineChart.vue'
@@ -47,6 +36,20 @@ import SpeedLineChart from './common/speedLineChart.vue'
   components: { VehicleInfoCard, SpeedBandChart, SpeedLineChart }
 })
 export default class VehicleTestDetail extends Vue {
+  @Prop({ default: '浙A6Z320' }) plateNumber!: string
+
+  @Prop({ default: 0 }) overSpeedCount!: number
+
+  @Prop({ default: 0 }) warnCount!: number
+
+  @Prop({
+    default: () => ({
+      gpsDates: ['04:00', '04:05', '04:10', '04:15', '04:20', '04:25', '04:30', '04:35', '04:40', '04:45'],
+      speeds: [75.86, 78.85, 77.63, 77.81, 77.38, 77.45, 79.07, 79.25, 77.63, 77.81]
+    })
+  })
+  backData!: { gpsDates: string[]; speeds: number[] }
+
   mounted() {}
 }
 </script>
@@ -79,7 +82,7 @@ export default class VehicleTestDetail extends Vue {
     padding: 10px;
   }
   .chart-section {
-    width: 50%;
+    width: 98%;
   }
 }
 </style>
