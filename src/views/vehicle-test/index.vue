@@ -35,6 +35,8 @@
             :plateNumber2="detailRow.plateNumber2"
             :pressureData1="detailRow.pressureData1"
             :pressureData2="detailRow.pressureData2"
+            :tirePressMap1="detailRow.tirePressMap1"
+            :tirePressMap2="detailRow.tirePressMap2"
             :updateTime="detailRow.updateTime"
             :pressureTimes="detailRow.pressureTimes"
             :tirePress1="detailRow.tirePress1"
@@ -384,16 +386,36 @@ export default {
         挂2轴右内: { temperature: 69, measuredTemp: 70 },
         挂备胎: { temperature: 60, measuredTemp: 61 }
       }
+      const commonPressMap1 = {
+        '1轴左': { press: 840, measuredPress: 870 },
+        '1轴右': { press: 820, measuredPress: 850 },
+        '2轴左外': { press: 830, measuredPress: 860 },
+        '2轴左内': { press: 840, measuredPress: 870 },
+        '2轴右内': { press: 860, measuredPress: 890 }
+      }
+      const commonPressMap2 = {
+        挂1轴左内: { press: 800, measuredPress: 830 },
+        挂1轴右内: { press: 810, measuredPress: 840 },
+        挂2轴左内: { press: 820, measuredPress: 850 },
+        挂2轴右内: { press: 830, measuredPress: 860 },
+        挂备胎: { press: 780, measuredPress: 800 }
+      }
       // 依据 num 做出一些差异
       if (num === '72') {
         this.detailRow.tireMap1 = { ...commonMap1, '1轴左': { temperature: 75, measuredTemp: 77 } }
         this.detailRow.tireMap2 = { ...commonMap2, 挂1轴左内: { temperature: 70, measuredTemp: 72 } }
+        this.detailRow.tirePressMap1 = { ...commonPressMap1, '1轴左': { press: 830, measuredPress: 860 } }
+        this.detailRow.tirePressMap2 = { ...commonPressMap2, 挂1轴左内: { press: 810, measuredPress: 840 } }
       } else if (num === '64') {
         this.detailRow.tireMap1 = { ...commonMap1, '2轴右内': { temperature: 73, measuredTemp: 74 } }
         this.detailRow.tireMap2 = { ...commonMap2, 挂2轴右内: { temperature: 71, measuredTemp: 73 } }
+        this.detailRow.tirePressMap1 = { ...commonPressMap1, '2轴右内': { press: 820, measuredPress: 850 } }
+        this.detailRow.tirePressMap2 = { ...commonPressMap2, 挂2轴右内: { press: 810, measuredPress: 840 } }
       } else {
         this.detailRow.tireMap1 = commonMap1
         this.detailRow.tireMap2 = commonMap2
+        this.detailRow.tirePressMap1 = commonPressMap1
+        this.detailRow.tirePressMap2 = commonPressMap2
       }
       this.detailRow.taskNo = id
       fetchPlanData({ planCodes: id }).then(res => {
