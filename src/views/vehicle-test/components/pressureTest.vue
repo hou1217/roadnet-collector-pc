@@ -22,9 +22,9 @@
           <!-- 温度计 -->
           <div class="temperature-gauge">
             <div class="gauge-background">
-              <div class="gauge-fill" :style="{ width: getPressurePercentage(pressureData1.press) + '%' }"></div>
-              <div class="temperature-label" :style="{ left: getPressurePercentage(pressureData1.press) + '%' }">
-                {{ pressureData1.press }}
+              <div class="gauge-fill" :style="{ width: getPressurePercentage(tireState1.press) + '%' }"></div>
+              <div class="temperature-label" :style="{ left: getPressurePercentage(tireState1.press) + '%' }">
+                {{ tireState1.press }}
               </div>
             </div>
 
@@ -49,7 +49,7 @@
           <!-- 实测温度显示 -->
           <div class="measured-temperature">
             <span class="label">司机实测胎压:</span>
-            <span class="value">{{ pressureData1.measuredPress }}</span>
+            <span class="value">{{ tireState1.measuredPress }}</span>
             <span class="unit">kPa</span>
           </div>
           <div ref="lineChart3" class="line-chart"></div>
@@ -78,9 +78,9 @@
           <!-- 温度计 -->
           <div class="temperature-gauge">
             <div class="gauge-background">
-              <div class="gauge-fill" :style="{ width: getPressurePercentage(pressureData2.press) + '%' }"></div>
-              <div class="temperature-label" :style="{ left: getPressurePercentage(pressureData2.press) + '%' }">
-                {{ pressureData2.press }}
+              <div class="gauge-fill" :style="{ width: getPressurePercentage(tireState2.press) + '%' }"></div>
+              <div class="temperature-label" :style="{ left: getPressurePercentage(tireState2.press) + '%' }">
+                {{ tireState2.press }}
               </div>
             </div>
 
@@ -105,7 +105,7 @@
           <!-- 实测温度显示 -->
           <div class="measured-temperature">
             <span class="label">司机实测胎压:</span>
-            <span class="value">{{ pressureData2.measuredPress }}</span>
+            <span class="value">{{ tireState2.measuredPress }}</span>
             <span class="unit">kPa</span>
           </div>
           <div ref="lineChart4" class="line-chart"></div>
@@ -161,6 +161,14 @@ export default {
     pressureTimes: {
       type: Array,
       default: () => []
+    },
+    tirePressMap1: {
+      type: Object,
+      default: null
+    },
+    tirePressMap2: {
+      type: Object,
+      default: null
     }
   },
   data() {
@@ -170,8 +178,26 @@ export default {
       tireList1: ['1轴左', '1轴右', '2轴左外', '2轴左内', '2轴右内', '2轴右外'],
       tireList2: ['挂1轴左内', '挂1轴右内', '挂2轴左内', '挂2轴右内', '挂备胎'],
       chart3: null,
-      chart4: null
+      chart4: null,
       // 胎压数据
+      tireState1: { press: this.pressureData1.press, measuredPress: this.pressureData1.measuredPress },
+      tireState2: { press: this.pressureData2.press, measuredPress: this.pressureData2.measuredPress },
+      tireMap1: this.tirePressMap1 || {
+        '1轴左': { press: 700, measuredPress: 720 },
+        '1轴右': { press: 710, measuredPress: 730 },
+        '2轴左外': { press: 680, measuredPress: 700 },
+        '2轴左内': { press: 690, measuredPress: 710 },
+        '2轴右内': { press: 720, measuredPress: 740 },
+        '2轴右外': { press: 730, measuredPress: 750 }
+      },
+      tireMap2: {
+        挂1轴左内: { press: 680, measuredPress: 700 },
+        挂1轴右内: { press: 670, measuredPress: 690 },
+        挂2轴左内: { press: 690, measuredPress: 710 },
+        挂2轴右内: { press: 700, measuredPress: 720 },
+        挂备胎: { press: 710, measuredPress: 730 }
+        // 添加其他 tireMap2 数据
+      }
     }
   },
   watch: {
@@ -447,9 +473,19 @@ export default {
 
     setActiveTire1(tire) {
       this.activeTire1 = tire
+      // 更新车头对应的胎压与实测胎压
+      const next = this.tireMap1[tire]
+      if (next) {
+        this.tireState1 = { ...this.tireState1, ...next }
+      }
     },
     setActiveTire2(tire) {
       this.activeTire2 = tire
+      // 更新车头对应的胎压与实测胎压
+      const next = this.tireMap2[tire]
+      if (next) {
+        this.tireState2 = { ...this.tireState2, ...next }
+      }
     }
   }
 }
