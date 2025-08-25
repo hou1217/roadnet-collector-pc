@@ -1,5 +1,5 @@
 import { getToken } from '@/api/common'
-import { getUrlWithOnlyId } from '.'
+import { getUrlParams } from '.'
 
 /**
  * 获取访问令牌
@@ -17,7 +17,7 @@ export const fetchAccessToken = async (code: string, redirectUrl?: string): Prom
     // if (accessToken) {
     //   return true
     // }
-    const currentRedirectUrl = redirectUrl || encodeURIComponent(getUrlWithOnlyId())
+    const currentRedirectUrl = redirectUrl || encodeURIComponent(getUrlParams())
     const res = await getToken({ code, redirectUrl: currentRedirectUrl })
 
     if (res?.data) {
@@ -36,7 +36,7 @@ export const fetchAccessToken = async (code: string, redirectUrl?: string): Prom
 
       console.log('令牌获取成功')
 
-      window.history.replaceState({}, '', getUrlWithOnlyId())
+      window.history.replaceState({}, '', getUrlParams())
       return true
     }
 
