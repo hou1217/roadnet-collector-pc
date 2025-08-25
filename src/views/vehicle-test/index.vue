@@ -2,11 +2,11 @@
   <div class="task-detail-container">
     <!-- Header -->
     <TaskHeader
-      :taskId="detailRow.taskNo"
+      :taskId="id"
       :city="detailRow.city"
       :date="detailRow.date"
       :timeType="detailRow.timeType"
-      :distance="detailRow.distance"
+      :distance="mileage"
       :timeCost="detailRow.timeCost"
     />
     <!-- Body -->
@@ -160,61 +160,17 @@ export default {
         挂备胎: { temperature: 70, measuredTemp: 72 }
       },
       id: '5241230084648002',
+      mileage: '100',
       updateTime: '2025-08-09 12:00:00',
-    }
-  },
-  computed: {
-    formConfig() {
-      return [
-        {
-          label: '任务号',
-          prop: 'taskNo',
-          itemType: 'input',
-          type: 'textarea',
-          rowSpan: 2,
-          rows: 3
-        },
-        {
-          label: '日期',
-          prop: 'startTime',
-          toProp: 'endTime',
-          itemType: 'dateRange'
-        },
-        {
-          label: '状态',
-          prop: 'status',
-          itemType: 'select',
-          clearable: true,
-          options: [
-            { label: '未完成', value: 0 },
-            { label: '已完成', value: 1 }
-          ]
-        },
-        {
-          label: '线路名称',
-          prop: 'routeName',
-          itemType: 'select',
-          clearable: true,
-          options: [
-            { label: '上海-北京', value: 0 },
-            { label: '北京-上海', value: 1 }
-          ]
-        },
-        {
-          label: '司机姓名',
-          prop: 'diverName',
-          itemType: 'input'
-        }
-      ]
     }
   },
   created() {
     this.initData()
   },
   methods: {
-    async fetchAccessToken(code) {
+    async fetchAccessToken(code,id) {
       const origin = window.location.origin
-      const redirectUrl = encodeURIComponent(`${origin}/cat-test?id=${this.id}`)
+      const redirectUrl = encodeURIComponent(`${origin}/cat-test?id=${id}`)
       const res = await getToken({ code, redirectUrl })
       if (res.data) {
         localStorage.setItem('accessToken', String(res.data.access_token))
@@ -467,10 +423,10 @@ export default {
         }
       }
       // 默认使用64的配置
-      this.detailRow = mapData['64']
+      this.detailRow = mapData['64'] || {}
       this.tempTimes = this.generateTimePoints('2025-08-09 12:00', 3, 5)
       if (num) {
-        this.detailRow = mapData[num]
+        this.detailRow = mapData[num] || {}
       }
       // 根据 id 构造不同的轮胎温度映射，传给子组件
       const commonMap1 = {
@@ -529,12 +485,11 @@ export default {
         this.detailRow.tirePressMap1 = commonPressMap1
         this.detailRow.tirePressMap2 = commonPressMap2
       }
-      this.detailRow.taskNo = this.id
       fetchPlanData({ planCodes: this.id }).then(res => {
         console.debug('计划数据', res)
         // 覆盖模拟的数据
         this.detailRow.city = res.lineName || '合肥-上海'
-        this.detailRow.distance = res.distance
+        
         this.detailRow.timeCost = this.formatMinutesToHoursAndMinutes(res.timeCost)
         // header的时间
         if (res.departActualTime) {
@@ -595,9 +550,16 @@ export default {
     },
     async initData() {
       const code = getQueryParam('code')
+      const idParam = getQueryParam('id')
+      const mileage = getQueryParam('mileage')
+      
+      // eslint-disable-next-line
+      const id = isNaN(Number(idParam)) || !idParam ? '5241230084648002' : idParam
+      console.debug('mileage', mileage)
+      this.mileage = mileage || ''
       if (code) {
         // 正在换 token，阻止业务请求
-        await this.fetchAccessToken(code)
+        await this.fetchAccessToken(code,id)
         this.getAllData()
       } else {
         this.getAllData()

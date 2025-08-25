@@ -11,7 +11,6 @@ let isRedirecting = false
 function redirectLogin() {
   if (isRedirecting) return
   isRedirecting = true
-  // const origin = window.location.origin
   const authUrl = `${getEnv().authServe}`
   const redirectUrl = encodeURIComponent(getUrlWithOnlyId())
   const loginUrl = `${authUrl}?app_id=${getEnv().appId}&redirect_url=${redirectUrl}`
@@ -34,10 +33,13 @@ async function checkAndRefreshToken() {
           localStorage.setItem('accessToken', String(res.data.access_token))
           localStorage.setItem('expiredTime', String(res.data.expired_time))
           localStorage.setItem('refreshToken', String(res.data.refresh_token))
+          return
+        }
+        if (res.error_code === 'refresh_token_err') {
+          redirectLogin()
         }
       } catch (error) {
-        console.error('Failed to refresh token', error)
-        // redirectLogin()
+        redirectLogin()
       } finally {
         isRefreshing = false
       }
@@ -57,8 +59,8 @@ async function request(method: string, path: string, data: any, config = {}, typ
     const headers: HeadersInit = {
       'Content-Type': type === 'json' ? 'application/json' : 'application/json',
       'x-iam-token': localStorage.getItem('accessToken') || '',
-      ...config.headers
-      // 'x-dubbo-tag': 'ztdtkfptv1776fat'
+      ...config.headers,
+      'x-dubbo-tag': 'ztdtkfptv1782fat'
     }
     const body = method.toLowerCase() !== 'get' ? JSON.stringify(data) : undefined
 
@@ -78,9 +80,16 @@ async function request(method: string, path: string, data: any, config = {}, typ
 
     const res = await response.json()
     const statusCode = res?.statusCode
+    const status = res?.status
+    const message = res?.message || ''
 
-    if (statusCode === 'S208') {
-      redirectLogin()
+    if (statusCode === 'S208' && !status) {
+      if (message === 'Token不能为空') {
+        redirectLogin()
+      } else {
+        console.error(message)
+        // 提示信息
+      }
     }
 
     return res

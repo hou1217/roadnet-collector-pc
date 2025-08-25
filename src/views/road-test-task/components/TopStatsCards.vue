@@ -10,8 +10,8 @@
     <z-col :span="6">
       <z-card shadow="hover">
         <div class="stat-title">平均车速</div>
-        <div class="stat-value">{{ avgSpeed }} km/h</div>
-        <div class="stat-desc">限速 {{ maxSpeed }} km/h</div>
+        <div class="stat-value">{{ avgSpeed }}</div>
+        <div class="stat-desc">限速 {{ maxSpeed }}</div>
       </z-card>
     </z-col>
     <z-col :span="6">
@@ -44,9 +44,9 @@ export default class TopStatsCards extends Vue {
 
   @Prop({ default: '' }) maxSpeed!: string
 
-  @Prop({ default: '' }) roadRating!: string
+  @Prop({ default: '0' }) roadRating!: string
 
-  @Prop({ default: '' }) totalRating!: string
+  @Prop({ default: '0' }) totalRating!: string
 }
 </script>
 
