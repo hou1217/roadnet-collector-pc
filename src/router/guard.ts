@@ -10,7 +10,6 @@ import { validateRouteParams } from '@/utils'
  * @returns Promise<boolean> 是否允许继续
  */
 export async function globalRouteGuard(to?: any): Promise<boolean> {
-  debugger
   try {
     // 优先使用传入的 to 参数，如果没有则使用 getRoute()
     const route = to || getRouter().currentRoute
