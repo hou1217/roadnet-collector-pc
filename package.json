@@ -10,8 +10,8 @@
   },
   "dependencies": {
     "@zto-maps/ZMap-X": "^2.28.33",
-    "@zto/zmi": "^1.7.0",
-    "@zto/zmi-presets-pc": "^1.7.0",
+    "@zto/zmi": "^1.27.1",
+    "@zto/zmi-presets-pc": "^1.27.1",
     "echarts": "^6.0.0"
   },
   "author": "",

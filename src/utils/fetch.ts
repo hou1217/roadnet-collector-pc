@@ -1,6 +1,6 @@
 import { getEnv } from '@zto/zmi'
 import { refreshToken } from '@/api/common'
-import { getUrlWithOnlyId } from './auth'
+import { getUrlWithOnlyId } from '.'
 
 const errorCallBack = (message: string) => {
   console.log(`${message || '接口传参错误'}`) // 正式使用时使用$message提示
@@ -8,7 +8,7 @@ const errorCallBack = (message: string) => {
 
 let isRedirecting = false
 // 跳转一账通登录页
-function redirectLogin() {
+export function redirectLogin() {
   if (isRedirecting) return
   isRedirecting = true
   const authUrl = `${getEnv().authServe}`
