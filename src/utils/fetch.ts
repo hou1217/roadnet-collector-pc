@@ -33,10 +33,13 @@ async function checkAndRefreshToken() {
           localStorage.setItem('accessToken', String(res.data.access_token))
           localStorage.setItem('expiredTime', String(res.data.expired_time))
           localStorage.setItem('refreshToken', String(res.data.refresh_token))
+          return
+        }
+        if (res.error_code === 'refresh_token_err') {
+          redirectLogin()
         }
       } catch (error) {
-        console.error('Failed to refresh token', error)
-        // redirectLogin()
+        redirectLogin()
       } finally {
         isRefreshing = false
       }
@@ -85,6 +88,7 @@ async function request(method: string, path: string, data: any, config = {}, typ
         redirectLogin()
       } else {
         console.error(message)
+        // 提示信息
       }
     }
 
