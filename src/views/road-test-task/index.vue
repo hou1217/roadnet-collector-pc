@@ -153,29 +153,7 @@ import { initDoughnutChart, initLineChart, filterType, getResultTagType, initMap
   }
 })
 export default class RoadTestTask extends Vue {
-  taskInfo: any = {
-    taskName: '潍坊-无锡班车线路测试任务',
-    roadSection: '京沪高速/长深高速',
-    mileage: 'K234+500 - K245+800',
-    collectTime: '2024-12-31 03:30:25',
-    roadLevel: '高速公路',
-
-    planHour: '48 分钟', // 测试时长
-    realHour: '48 分钟', // 测试标准时长
-    avgSpeed: '85.6 km/h', // 平均车速
-    maxSpeed: '100 km/h', // 最高限速
-    roadRating: '92', // 路况评分
-    totalRating: '88', // 整体评分
-
-    totalLimitSpeed: 2345, // 限速信息
-    collectLimitSpeed: 125, // 今日采集限速
-    totalLimitWeight: 1789, // 限重信息
-    collectLimitWeight: 95, // 今日采集限重
-    totalLimitHeight: 1234, // 限高信息
-    collectLimitHeight: 45, // 今日采集限高信息
-    totalLimitWide: 856, // 限宽信息
-    collectLimitWide: 45 // 今日采集限宽信息
-  }
+  taskInfo: any = {}
 
   activeTimeRange = '2' // 1=日，2=周，3=月
 
@@ -255,7 +233,7 @@ export default class RoadTestTask extends Vue {
       // 并行获取任务信息和记录列表
       await Promise.all([this.initTaskInfo(), this.fetchTrendData(), this.fetchTableData()])
     } catch (error) {
-      console.error('页面初始化失败，请刷新重试')
+      this.$message.error('页面初始化失败，请刷新重试')
     }
   }
 
@@ -291,27 +269,59 @@ export default class RoadTestTask extends Vue {
         }
       })
     } catch (error) {
+      // 给个默认数据
+      this.taskInfo = {
+        taskName: '潍坊-无锡班车线路测试任务',
+        roadSection: '京沪高速/长深高速',
+        mileage: 'K234+500 - K245+800',
+        collectTime: '2024-12-31 03:30:25',
+        roadLevel: '高速公路',
+
+        planHour: '48 分钟', // 测试时长
+        realHour: '48 分钟', // 测试标准时长
+        avgSpeed: '85.6 km/h', // 平均车速
+        maxSpeed: '100 km/h', // 最高限速
+        roadRating: '92', // 路况评分
+        totalRating: '88', // 整体评分
+
+        totalLimitSpeed: 2345, // 限速信息
+        collectLimitSpeed: 125, // 今日采集限速
+        totalLimitWeight: 1789, // 限重信息
+        collectLimitWeight: 95, // 今日采集限重
+        totalLimitHeight: 1234, // 限高信息
+        collectLimitHeight: 45, // 今日采集限高信息
+        totalLimitWide: 856, // 限宽信息
+        collectLimitWide: 45 // 今日采集限宽信息
+      }
       this.$message.error('获取任务信息失败')
     }
   }
 
   // 请求数据采集趋势
   async fetchTrendData() {
-    // type: 1=日, 2=周, 3=月
-    const res = await getCollectTrend({ type: this.activeTimeRange })
-    // 确保数据不为 null，如果为 null 则使用默认数据
-    const trendData = res || [
-      { time: '2025-01', normalNum: 45, errorNum: 0 },
-      { time: '2025-02', normalNum: 48, errorNum: 2 },
-      { time: '2025-03', normalNum: 42, errorNum: 1 },
-      { time: '2025-04', normalNum: 50, errorNum: 0 },
-      { time: '2025-05', normalNum: 38, errorNum: 3 },
-      { time: '2025-06', normalNum: 47, errorNum: 1 },
-      { time: '2025-07', normalNum: 50, errorNum: 0 }
-    ]
-    this.$nextTick(() => {
-      initLineChart(this.$refs.lineChart as HTMLDivElement, trendData as any[])
-    })
+    try {
+      // type: 1=日, 2=周, 3=月
+      const res = await getCollectTrend({ type: this.activeTimeRange })
+      const trendData = res
+      this.$nextTick(() => {
+        initLineChart(this.$refs.lineChart as HTMLDivElement, trendData as any[])
+      })
+    } catch (error) {
+      this.$message.error('获取数据采集趋势失败')
+      // 使用默认数据
+      const defaultTrendData = [
+        { time: '2025-01', normalNum: 45, errorNum: 0 },
+        { time: '2025-02', normalNum: 48, errorNum: 2 },
+        { time: '2025-03', normalNum: 42, errorNum: 1 },
+        { time: '2025-04', normalNum: 50, errorNum: 0 },
+        { time: '2025-05', normalNum: 38, errorNum: 3 },
+        { time: '2025-06', normalNum: 47, errorNum: 1 },
+        { time: '2025-07', normalNum: 50, errorNum: 0 }
+      ]
+      this.$nextTick(() => {
+        initLineChart(this.$refs.lineChart as HTMLDivElement, defaultTrendData)
+      })
+    }
   }
 
   // 请求数据采集记录
