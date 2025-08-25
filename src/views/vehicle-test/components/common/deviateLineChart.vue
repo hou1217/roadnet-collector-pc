@@ -62,7 +62,17 @@ export default class SpeedLineChart extends Vue {
       this.chartInstance.dispose()
     }
     this.chartInstance = echarts.init(chartDom)
-
+    const deviates = this.deviates
+    // 创建标记线数据
+    const markLineData = [] as any[]
+    deviates.forEach((speed: any, index: any) => {
+      if (speed > 80) {
+        markLineData.push({
+          xAxis: this.times[index],
+          name: deviates[index]
+        })
+      }
+    })
     this.chartInstance.setOption({
       legend: {
         data: ['横向偏移量'],
@@ -89,14 +99,14 @@ export default class SpeedLineChart extends Vue {
         {
           name: '横向偏移量',
           type: 'line',
-          data: this.deviates,
+          data: deviates,
           symbol: 'circle',
           symbolSize: 6,
           lineStyle: { color: '#3b7cff', width: 2 },
           itemStyle: { color: '#3b7cff', borderWidth: 1, borderColor: '#fff' },
           label: { show: false },
           smooth: true,
-          areaStyle: { color: 'rgba(59, 124, 255, 0.15)' }
+          areaStyle: { color: 'rgba(59, 124, 255, 0.15)' },
           // markPoint: {
           //   symbol: 'circle',
           //   symbolSize: 10,
@@ -115,15 +125,16 @@ export default class SpeedLineChart extends Vue {
           //     }
           //   ]
           // },
-          // markLine: {
-          //   symbol: 'none',
-          //   label: { show: true, position: 'end', color: '#e53935', formatter: (p: any) => p?.name || '' },
-          //   lineStyle: { color: '#e53935', width: 2 },
-          //   data: [
-          //     { xAxis: '03:00', name: '98' },
-          //     { xAxis: '03:30', name: '102' }
-          //   ]
-          // }
+          markLine: {
+            symbol: 'none',
+            label: { show: true, position: 'end', color: '#e53935', formatter: (p: any) => p?.name || '' },
+            lineStyle: {
+              color: '#e53935',
+              width: 2,
+              type: 'dashed'
+            },
+            data: markLineData
+          }
         }
       ],
       tooltip: {

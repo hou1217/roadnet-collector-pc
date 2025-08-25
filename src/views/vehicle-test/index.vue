@@ -331,9 +331,9 @@ export default {
           pressureData2: { press: 850, measuredPress: 880 },
           tirePress1: [880, 900, 920, 940, 960],
           tirePress2: [830, 850, 870, 890, 910],
-          deviates: [50, 52, 48, 54, 51, 56, 53, 58, 55, 57], // 修改为平稳变化的值
-          processCount: 0,
-          resultCount: 0,
+          deviates: [50, 52, 48, 54, 51, 56, 101, 58, 55, 57], // 修改为平稳变化的值
+          processCount: 1,
+          resultCount: 1,
           overSpeedCount: 1,
           warnCount: 1,
           coverScore: 5,
