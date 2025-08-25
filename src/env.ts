@@ -33,7 +33,6 @@ const envObj: Record<Env, Property> = {
     frontDomain: ['http://test-road-network-collector-dme.test.ztosys.com'],
     // serve: 'http://zmap-openapi.gw-test.ztosys.com',
     serve: 'https://zmap-openapi-test.zt-express.com',
-    // serve: 'https://zmap-openapi.gw.zt-express.com',
     authServe: 'https://iam-web.test.ztosys.com/oauth2',
     appId: 'ztBq_Lfy-8uznd2idlPE-gK'
   },
@@ -45,6 +44,9 @@ const envObj: Record<Env, Property> = {
     // serve: 'https://zmap-openapi.gw.zt-express.com',
     authServe: 'https://iam-web.test.ztosys.com/oauth2',
     appId: 'ztBq_Lfy-8uznd2idlPE-gK'
+    // serve: 'https://zmap-openapi.gw.zt-express.com',
+    // authServe: 'https://iam-web.zto.com/oauth2',
+    // appId: 'zt-LFvAhpafJD9XOPkRp4zd'
   }
 }
 
