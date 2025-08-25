@@ -556,7 +556,7 @@ export default {
       // eslint-disable-next-line
       const id = isNaN(Number(idParam)) || !idParam ? '5241230084648002' : idParam
       console.debug('mileage', mileage)
-      this.mileage = mileage || ''
+      this.mileage = mileage || '500'
       if (code) {
         // 正在换 token，阻止业务请求
         await this.fetchAccessToken(code,id)
