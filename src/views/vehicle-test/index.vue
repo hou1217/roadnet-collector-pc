@@ -97,7 +97,6 @@
 /* eslint-disable */
 import { getQueryParam } from '@/utils'
 import { fetchPlanData, fetchTrackData } from '@/api/car'
-import { getToken } from '@/api/common'
 import Config from './config'
 import TaskHeader from './components/taskHeader'
 import TireTest from './components/tireTest'
@@ -165,19 +164,10 @@ export default {
     }
   },
   created() {
-    this.initData()
+    this.getAllData()
   },
   methods: {
-    async fetchAccessToken(code,id) {
-      const origin = window.location.origin
-      const redirectUrl = encodeURIComponent(`${origin}/cat-test?id=${id}`)
-      const res = await getToken({ code, redirectUrl })
-      if (res.data) {
-        localStorage.setItem('accessToken', String(res.data.access_token))
-        localStorage.setItem('expiredTime', String(res.data.expired_time))
-        localStorage.setItem('refreshToken', String(res.data.refresh_token))
-      }
-    },
+
     // 格式化日期为指定格式的函数
     formatDateToStandard(date) {
       // eslint-disable-next-line
@@ -237,6 +227,7 @@ export default {
 
       return timePoints
     },
+    // 后端提供的获取速度数据的接口
     initSpeedData(truckNumber, startDate = '', endDate = '') {
       fetchTrackData({
         truckNumber,
@@ -293,6 +284,10 @@ export default {
       return `${remainingMinutes}分`
     },
     getAllData() {
+      const mileage = getQueryParam('mileage')
+      console.debug('mileage', mileage)
+      this.mileage = mileage || '500'
+      // eslint-disable-next-line
       const idParam = getQueryParam('id')
       // eslint-disable-next-line
       this.id = isNaN(Number(idParam)) || !idParam ? '5241230084648002' : idParam
@@ -532,38 +527,21 @@ export default {
         console.debug('111 tempTimes:', this.tempTimes)
         console.debug('111 pressureTimes:', this.detailRow.pressureTimes)
 
-        // 速度的时间
-        if (res.overSpeedDetectTime) {
-          this.initSpeedData(
-            res.truckPlateNumber,
-            this.formatDateToStandard(res.overSpeedDetectTime),
-            this.formatDateToStandard(res.overSpeedDetectTime + 5 * 60 * 1000)
-          )
-        } else {
-          this.initSpeedData(
-            res.truckPlateNumber,
-            this.formatDateToStandard(res.departActualTime),
-            this.formatDateToStandard(res.departActualTime + 5 * 60 * 1000)
-          )
-        }
+        // 因为后端接口没有返回数据，所以这个接口不再调取
+        // if (res.overSpeedDetectTime) {
+        //   this.initSpeedData(
+        //     res.truckPlateNumber,
+        //     this.formatDateToStandard(res.overSpeedDetectTime),
+        //     this.formatDateToStandard(res.overSpeedDetectTime + 5 * 60 * 1000)
+        //   )
+        // } else {
+        //   this.initSpeedData(
+        //     res.truckPlateNumber,
+        //     this.formatDateToStandard(res.departActualTime),
+        //     this.formatDateToStandard(res.departActualTime + 5 * 60 * 1000)
+        //   )
+        // }
       })
-    },
-    async initData() {
-      const code = getQueryParam('code')
-      const idParam = getQueryParam('id')
-      const mileage = getQueryParam('mileage')
-      
-      // eslint-disable-next-line
-      const id = isNaN(Number(idParam)) || !idParam ? '5241230084648002' : idParam
-      console.debug('mileage', mileage)
-      this.mileage = mileage || '500'
-      if (code) {
-        // 正在换 token，阻止业务请求
-        await this.fetchAccessToken(code,id)
-        this.getAllData()
-      } else {
-        this.getAllData()
-      }
     },
     handleClick(tab, event) {
       console.log(tab, event)
