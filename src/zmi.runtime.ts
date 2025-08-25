@@ -2,6 +2,7 @@ import { defineRuntimeHooks } from '@zto/zmi'
 import '@zto/zui-screw/lib/style/zui/index.css'
 import Zui from '@zto/zui'
 import { ZuiScrew } from '@zto/zui-screw'
+import { globalRouteGuard } from './router/guard'
 
 export default defineRuntimeHooks({
   onAppBeforeCreate({ Vue }) {
@@ -10,6 +11,30 @@ export default defineRuntimeHooks({
   },
   patchRoutes(routeConfig) {
     routeConfig.mode = 'history'
+
+    // 为每个路由添加前置守卫
+    routeConfig.routes?.forEach((route: any) => {
+      const originalBeforeEnter = route.beforeEnter
+      route.beforeEnter = async (to: any, from: any, next: any) => {
+        try {
+          const canProceed = await globalRouteGuard(to)
+          if (canProceed) {
+            if (originalBeforeEnter) {
+              originalBeforeEnter(to, from, next)
+            } else {
+              next()
+            }
+          } else {
+            next(false)
+          }
+        } catch (error) {
+          console.error('路由守卫执行失败')
+          next(false)
+        }
+      }
+    })
+
+    return routeConfig
   },
   // 响应拦截器
   onResponseInterceptor(response) {
