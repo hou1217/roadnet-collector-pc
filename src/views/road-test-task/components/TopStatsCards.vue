@@ -11,7 +11,7 @@
       <z-card shadow="hover">
         <div class="stat-title">平均车速</div>
         <div class="stat-value">{{ avgSpeed }}</div>
-        <div class="stat-desc">限速 {{ maxSpeed }} km/h</div>
+        <div class="stat-desc">限速 {{ maxSpeed }}</div>
       </z-card>
     </z-col>
     <z-col :span="6">
