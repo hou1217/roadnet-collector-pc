@@ -420,7 +420,8 @@ export default {
       // 默认使用64的配置
       this.detailRow = mapData['64'] || {}
       this.tempTimes = this.generateTimePoints('2025-08-09 12:00', 3, 5)
-      if (num) {
+
+      if (num && mapData[num]) {
         this.detailRow = mapData[num] || {}
       }
       // 根据 id 构造不同的轮胎温度映射，传给子组件
