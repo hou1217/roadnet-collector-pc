@@ -212,9 +212,9 @@ export default {
     this.initData()
   },
   methods: {
-    async fetchAccessToken(code) {
+    async fetchAccessToken(code,id) {
       const origin = window.location.origin
-      const redirectUrl = encodeURIComponent(`${origin}/cat-test?id=${this.id}`)
+      const redirectUrl = encodeURIComponent(`${origin}/cat-test?id=${id}`)
       const res = await getToken({ code, redirectUrl })
       if (res.data) {
         localStorage.setItem('accessToken', String(res.data.access_token))
@@ -595,9 +595,13 @@ export default {
     },
     async initData() {
       const code = getQueryParam('code')
+      const idParam = getQueryParam('id')
+      // eslint-disable-next-line
+      const id = isNaN(Number(idParam)) || !idParam ? '5241230084648002' : idParam
+      console.debug('id', id)
       if (code) {
         // 正在换 token，阻止业务请求
-        await this.fetchAccessToken(code)
+        await this.fetchAccessToken(code,id)
         this.getAllData()
       } else {
         this.getAllData()

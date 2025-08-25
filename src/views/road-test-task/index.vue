@@ -84,7 +84,7 @@
       <!-- 底部表格区 -->
       <z-card shadow="hover" class="dashboard-table">
         <div class="stat-title">数据采集记录</div>
-        <z-table :data="tableData" border>
+        <z-table v-loading="loading" :data="tableData" border>
           <z-table-column label="序号" width="60">
             <template slot-scope="scope">
               {{ scope.$index + 1 }}
@@ -105,7 +105,7 @@
               </z-tag>
             </template>
           </z-table-column>
-          <z-table-column prop="address" label="位置信息" with="100" />
+          <z-table-column prop="address" label="位置信息" />
           <z-table-column prop="collectValue" label="采集值" width="100" />
           <z-table-column prop="collectResult" label="测试结果" width="100">
             <template slot-scope="scope">
@@ -118,6 +118,20 @@
             <z-button type="text" size="small">定位</z-button>
           </z-table-column>
         </z-table>
+
+        <!-- 分页组件 -->
+        <div class="pagination-wrapper">
+          <z-pagination
+            :current-page="currentPage"
+            :page-size="pageSize"
+            :total="total"
+            :page-sizes="[10, 20, 50, 100]"
+            layout="total, sizes, prev, pager, next, jumper"
+            background
+            @current-change="handleCurrentChange"
+            @size-change="handleSizeChange"
+          />
+        </div>
       </z-card>
     </div>
   </div>
@@ -126,7 +140,7 @@
 <script lang="ts">
 import { Vue, Component, Watch } from 'vue-property-decorator'
 import ZMap from '@zto-maps/ZMap-X/dist/ZMap'
-import { getTaskById, getTaskList, getCollectRecord, getCollectTrend } from '@/api/roadnet'
+import { getTaskById, getCollectRecord, getCollectTrend } from '@/api/roadnet'
 import { getToken } from '@/api/common'
 import { getQueryParam } from '@/utils'
 import LimitInfoCards from '@/views/road-test-task/components/LimitInfoCards.vue'
@@ -207,9 +221,13 @@ export default class RoadTestTask extends Vue {
 
   scope: any
 
-  pageSize: any = 10
+  pageSize: number = 10
 
-  currentPage: any = 1
+  currentPage: number = 1
+
+  total: number = 0
+
+  loading: boolean = false
 
   filterType = filterType
 
@@ -271,16 +289,18 @@ export default class RoadTestTask extends Vue {
       const res = await getTaskById({ id })
       this.taskInfo = res || this.taskInfo
       const pieData = [
-        { value: this.taskInfo.collectLimitSpeed, name: '限速区域', itemStyle: { color: '#3B7CFF' } },
-        { value: this.taskInfo.collectLimitWeight, name: '限重区域', itemStyle: { color: '#4DC3FF' } },
-        { value: this.taskInfo.collectLimitHeight, name: '限高区域', itemStyle: { color: '#7B8B9C' } },
-        { value: this.taskInfo.collectLimitWide, name: '限宽区域', itemStyle: { color: '#3AC6A8' } },
-        { value: this.taskInfo.collectLimitNoPass, name: '禁止货车通行', itemStyle: { color: '#FF5B7F' } },
-        { value: this.taskInfo.collectLimitConstruction, name: '施工区域', itemStyle: { color: '#FFB44D' } }
+        { value: this.taskInfo.collectLimitSpeed ?? 0, name: '限速区域', itemStyle: { color: '#3B7CFF' } },
+        { value: this.taskInfo.collectLimitWeight ?? 0, name: '限重区域', itemStyle: { color: '#4DC3FF' } },
+        { value: this.taskInfo.collectLimitHeight ?? 0, name: '限高区域', itemStyle: { color: '#7B8B9C' } },
+        { value: this.taskInfo.collectLimitWide ?? 0, name: '限宽区域', itemStyle: { color: '#3AC6A8' } },
+        { value: this.taskInfo.collectLimitNoPass ?? 0, name: '禁止货车通行', itemStyle: { color: '#FF5B7F' } },
+        { value: this.taskInfo.collectLimitConstruction ?? 0, name: '施工区域', itemStyle: { color: '#FFB44D' } }
       ]
-      const total: number = this.taskInfo.testPoint
+      const total: number = this.taskInfo.testPoint ?? 0
 
-      const geom: any = this.taskInfo.geom && JSON.parse(this.taskInfo.geom as string)
+      const geom: any = this.taskInfo.geom
+        ? JSON.parse(this.taskInfo.geom as string)
+        : { type: 'FeatureCollection', features: [] }
       this.$nextTick(() => {
         // 测试结果统计
         initDoughnutChart(this.$refs.doughnutChart as HTMLDivElement, pieData, total)
@@ -295,7 +315,7 @@ export default class RoadTestTask extends Vue {
         }
       })
     } catch (error) {
-      console.log(error)
+      this.$message.error('获取任务信息失败')
     }
   }
 
@@ -303,12 +323,15 @@ export default class RoadTestTask extends Vue {
   async fetchTrendData() {
     // type: 1=日, 2=周, 3=月
     const res = await getCollectTrend({ type: this.activeTimeRange })
+    // 确保数据不为 null，如果为 null 则使用默认数据
     const trendData = res || [
-      { time: '2024-01-01', normal_num: 100, error_num: 20 },
-      { time: '2024-01-02', normal_num: 120, error_num: 25 },
-      { time: '2024-01-03', normal_num: 110, error_num: 30 },
-      { time: '2024-01-04', normal_num: 130, error_num: 35 },
-      { time: '2024-01-05', normal_num: 140, error_num: 40 }
+      { time: '2025-01', normalNum: 45, errorNum: 0 },
+      { time: '2025-02', normalNum: 48, errorNum: 2 },
+      { time: '2025-03', normalNum: 42, errorNum: 1 },
+      { time: '2025-04', normalNum: 50, errorNum: 0 },
+      { time: '2025-05', normalNum: 38, errorNum: 3 },
+      { time: '2025-06', normalNum: 47, errorNum: 1 },
+      { time: '2025-07', normalNum: 50, errorNum: 0 }
     ]
     this.$nextTick(() => {
       initLineChart(this.$refs.lineChart as HTMLDivElement, trendData as any[])
@@ -319,16 +342,38 @@ export default class RoadTestTask extends Vue {
   async fetchTableData() {
     const id = getQueryParam('id')
 
-    const res = await getCollectRecord({
-      pageSize: this.pageSize,
-      currentPage: this.currentPage,
-      collectCode: id
-    })
-    this.tableData = res.list || []
+    this.loading = true
+    try {
+      const res = await getCollectRecord({
+        pageSize: this.pageSize,
+        currentPage: this.currentPage,
+        collectCode: id
+      })
+      // 确保数据不为 null，如果为 null 则使用空数组
+      this.tableData = res?.list || []
+      this.total = res?.total || res?.count || 0
+    } catch (error) {
+      this.$message.error('获取数据采集记录失败')
+    } finally {
+      this.loading = false
+    }
+  }
+
+  // 处理页码变化
+  handleCurrentChange(page: number) {
+    this.currentPage = page
+    this.fetchTableData()
+  }
+
+  // 处理每页条数变化
+  handleSizeChange(size: number) {
+    this.pageSize = size
+    this.currentPage = 1 // 重置到第一页
+    this.fetchTableData()
   }
 
   onExport() {
-    // this.$zmi?.message.success('导出功能待实现')
+    // this.$message.success('导出功能待实现')
   }
 
   initMap() {
@@ -391,6 +436,10 @@ export default class RoadTestTask extends Vue {
       }
       .z-table {
         margin-top: 8px;
+      }
+      .pagination-wrapper {
+        margin-top: 16px;
+        text-align: right;
       }
     }
 
