@@ -1,6 +1,6 @@
 import { getEnv } from '@zto/zmi'
 import { refreshToken } from '@/api/common'
-import { getUrlWithOnlyId } from '.'
+import { getUrlParams } from '.'
 
 const errorCallBack = (message: string) => {
   console.log(`${message || '接口传参错误'}`) // 正式使用时使用$message提示
@@ -12,7 +12,7 @@ export function redirectLogin() {
   if (isRedirecting) return
   isRedirecting = true
   const authUrl = `${getEnv().authServe}`
-  const redirectUrl = encodeURIComponent(getUrlWithOnlyId())
+  const redirectUrl = encodeURIComponent(getUrlParams())
   const loginUrl = `${authUrl}?app_id=${getEnv().appId}&redirect_url=${redirectUrl}`
   location.href = loginUrl
 }
